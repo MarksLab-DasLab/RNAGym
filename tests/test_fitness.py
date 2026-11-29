@@ -104,10 +104,25 @@ def test_fitness_workflow(fitness_data) -> None:
     """Reproduce both leaderboards from released predictions for every model."""
     if MODEL not in {None, "default"}:
         pytest.skip("Run the shared workflow in the default environment")
-    from rnagym.fitness.tasks import leaderboard, merge_scoring_files
+    from rnagym.fitness.tasks import (
+        leaderboard,
+        merge_scoring_files,
+        performance_fitness,
+    )
 
     merge_scoring_files.main([])
     leaderboard.main([])
+    # The caution on an assay's binary labels reaches both assay-level reports
+    reports = fitness_data / "reports"
+    performance_fitness.main(performance_fitness.parse_args(["--output", str(reports)]))
+    for path in (
+        reports / "assay_level_results.csv",
+        reports / "evmutation" / "assay_level_results.csv",
+    ):
+        flagged = pl.read_csv(path).filter(
+            pl.col("DMS_binarization_flag").is_not_null()
+        )
+        assert set(flagged["DMS_ID"]) == {"Peri_2022_ribozyme"}
     for actual, expected in (
         ("leaderboard_signed_3ncRNA.csv", "leaderboard.csv"),
         ("leaderboard_evmutation.csv", "comparison.csv"),
@@ -158,6 +173,64 @@ def test_substitution_rejects_malformed_sequences(fitness_data) -> None:
     ).write_csv(path)
     with pytest.raises(ValueError, match=f"{path.stem} rows"):
         scorer.main([])
+
+
+def test_binarized_metrics() -> None:
+    """Label at the assay cutoff and call as many variants functional as it does."""
+    from itertools import permutations
+
+    from sklearn.metrics import matthews_corrcoef, roc_auc_score
+
+    from rnagym.fitness.tasks.performance_fitness import (
+        calculate_metrics,
+        mcc_at_prevalence,
+    )
+
+    # Two of ten variants reach the cutoff; a score equal to it is functional
+    assay = np.array([0.01, 0.02, 0.0, 0.025, 0.01, 0.02, 0.5, 0.0, 0.026, 0.01])
+    functional = assay >= 0.026
+    perfect = calculate_metrics(assay, assay, 0.026)
+    assert perfect["AUC"] == 1.0
+    # A median split would cap this perfect ranking far below 1
+    assert perfect["MCC"] == 1.0
+    assert matthews_corrcoef(functional, assay > np.median(assay)) < 0.6
+    noisy = assay + np.array([0.4, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    assert calculate_metrics(assay, noisy, 0.026)["AUC"] == roc_auc_score(
+        functional, noisy
+    )
+    # A constant score ranks nothing
+    assert calculate_metrics(assay, np.zeros(10), 0.026)["MCC"] == pytest.approx(0)
+
+    # Scores tied at the boundary average over every order of the tied variants
+    labels = np.array([1, 1, 0, 1, 0, 0, 0], dtype=bool)
+    scores = np.array([3.0, 2.0, 2.0, 2.0, 2.0, 1.0, 0.0])
+    tied = np.flatnonzero(scores == 2.0)
+    orders = []
+    for order in permutations(tied):
+        calls = scores > 2.0
+        calls[list(order[: labels.sum() - calls.sum()])] = True
+        orders.append(matthews_corrcoef(labels, calls))
+    np.testing.assert_allclose(mcc_at_prevalence(labels, scores), np.mean(orders))
+
+    # One class only, as in a mutation depth subset: AUC and MCC are undefined
+    dead = assay[assay < 0.026]
+    one_class = calculate_metrics(dead, dead, 0.026)
+    assert np.isnan(one_class["AUC"]) and np.isnan(one_class["MCC"])
+    assert np.isfinite(one_class["Spearman"])
+
+
+def test_binarization_columns() -> None:
+    """Every assay carries a finite cutoff, its method and a known flag."""
+    reference = pl.read_csv(
+        Path(__file__).parents[1] / "data" / "fitness" / "reference_sheet_final.csv"
+    )
+    cutoffs = reference["DMS_binarization_cutoff"].cast(pl.Float64)
+    assert cutoffs.is_finite().fill_null(False).all()
+    assert set(reference["DMS_binarization_method"]) == {"manual", "median"}
+    assert reference["DMS_binarization_basis"].is_not_null().all()
+    assert set(reference["DMS_binarization_flag"].drop_nulls()) == {
+        "median_in_noisy_range"
+    }
 
 
 def test_mutation_count_spearman() -> None:

@@ -12,7 +12,7 @@ from typing import cast
 import numpy as np
 import polars as pl
 from scipy import stats
-from sklearn.metrics import matthews_corrcoef, roc_auc_score
+from sklearn.metrics import roc_auc_score
 
 from rnagym.config import ConfigFitness
 from rnagym.fitness.data import read_reference, require_columns
@@ -27,6 +27,10 @@ METRICS = ("Spearman", "AUC", "MCC")
 MIN_COUNT_VARIANTS = 30
 # Reference sheet column naming the RNA molecule each assay measures
 MOLECULE = "MOLECULE_ID"
+# Reference sheet columns setting the functional/dead split for AUC and MCC, as in
+# ProteinGym: variants scoring at least the cutoff are functional
+CUTOFF = "DMS_binarization_cutoff"
+FLAG = "DMS_binarization_flag"
 # One row per assay, model and mutation count
 COUNT_SCHEMA = {
     "DMS_ID": pl.String,
@@ -220,20 +224,33 @@ def average_molecules(metrics: pl.DataFrame, keys: Sequence[str]) -> pl.DataFram
 
 
 def calculate_metrics(
-    assay_scores: np.ndarray, model_scores: np.ndarray
+    assay_scores: np.ndarray, model_scores: np.ndarray, cutoff: float
 ) -> dict[str, float]:
     """Calculate directed Spearman, AUC, and MCC.
 
-    AUC binarizes assay scores at their median. MCC binarizes both score vectors
-    at their respective medians.
+    Variants scoring at least the assay's binarization cutoff are functional. AUC
+    and MCC are undefined when every variant falls in one class, as can happen in
+    a mutation depth subset; Spearman is still reported.
     """
-    binary_assay = assay_scores > np.median(assay_scores)
-    binary_model = model_scores > np.median(model_scores)
-    return {
+    functional = assay_scores >= cutoff
+    metrics = {
         "Spearman": spearman(assay_scores, model_scores),
-        "AUC": float(roc_auc_score(binary_assay, model_scores)),
-        "MCC": matthews_corrcoef(binary_assay, binary_model),
+        "AUC": np.nan,
+        "MCC": np.nan,
     }
+    if 0 < functional.sum() < functional.size:
+        metrics["AUC"] = float(roc_auc_score(functional, model_scores))
+        metrics["MCC"] = mcc_at_prevalence(functional, model_scores)
+    return metrics
+
+
+def check_binarization(reference: pl.DataFrame) -> None:
+    """Require a finite binarization cutoff for every assay."""
+    path = ConfigFitness.REFERENCE_FILE
+    require_columns(reference, (CUTOFF, FLAG), path)
+    cutoffs = reference[CUTOFF].cast(pl.Float64, strict=False)
+    if not cutoffs.is_finite().fill_null(False).all():
+        raise ValueError(f"{path} has missing or nonfinite {CUTOFF} values")
 
 
 def check_molecules(reference: pl.DataFrame) -> None:
@@ -303,7 +320,7 @@ def mutation_count_rows(
 
 
 def get_performance_dataset(
-    data: pl.DataFrame, assay_column: str, score_columns: list[str]
+    data: pl.DataFrame, assay_column: str, score_columns: list[str], cutoff: float
 ) -> dict[str, dict[str, float]]:
     """Calculate each model's metrics from complete finite values."""
     data = data.drop_nulls("mutant")
@@ -330,7 +347,7 @@ def get_performance_dataset(
 
         try:
             results[score_column] = calculate_metrics(
-                pairs[assay_column].to_numpy(), pairs[score_column].to_numpy()
+                pairs[assay_column].to_numpy(), pairs[score_column].to_numpy(), cutoff
             )
         except (TypeError, ValueError) as error:
             logger.warning("Could not calculate %s: %s", score_column, error)
@@ -384,7 +401,10 @@ def load_assay_metrics(
         if msa_only and not evaluable:
             continue
 
-        filtered_results = get_performance_dataset(filtered, "DMS_score", score_columns)
+        cutoff = float(assay_info[CUTOFF])
+        filtered_results = get_performance_dataset(
+            filtered, "DMS_score", score_columns, cutoff
+        )
         undefined = [
             model
             for model, metrics in filtered_results.items()
@@ -401,14 +421,21 @@ def load_assay_metrics(
         count_rows.extend(mutation_count_rows(*keys, filtered, score_columns))
         for depth in DEPTHS:
             depth_results = get_performance_dataset(
-                filtered.filter(pl.col("Depth") == depth), "DMS_score", score_columns
+                filtered.filter(pl.col("Depth") == depth),
+                "DMS_score",
+                score_columns,
+                cutoff,
             )
             depth_rows.extend(_metric_rows(*keys, depth_results, depth))
 
     if not assay_rows:
         raise ValueError("No assays have enough scored variants with varying fitness")
+    # Carry the reference sheet's caution on an assay's labels into its AUC and MCC
+    flags = reference.select("DMS_ID", pl.col(FLAG).cast(pl.String))
     return (
-        pl.DataFrame(assay_rows).with_columns(pl.col(*METRICS).fill_nan(None)),
+        pl.DataFrame(assay_rows)
+        .with_columns(pl.col(*METRICS).fill_nan(None))
+        .join(flags, on="DMS_ID", how="left", validate="m:1", maintain_order="left"),
         pl.DataFrame(depth_rows).with_columns(pl.col(*METRICS).fill_nan(None)),
         pl.DataFrame(coverage),
         pl.DataFrame(count_rows, schema=COUNT_SCHEMA),
@@ -419,6 +446,7 @@ def main(args: argparse.Namespace) -> pl.DataFrame:
     """Write the fitness metrics and return category means."""
     reference = read_reference(ConfigFitness.REFERENCE_FILE)
     check_molecules(reference)
+    check_binarization(reference)
     reference = select_assays(reference, args.type)
     if reference.is_empty():
         raise ValueError(f"No assays found for type {args.type!r}")
@@ -471,6 +499,25 @@ def main(args: argparse.Namespace) -> pl.DataFrame:
         *[pl.col(f"Spearman_{name}_Mean").alias(name) for name in rna_types],
         pl.col("Spearman_All_Mean").alias("Mean"),
     ).sort("Mean", descending=True)
+
+
+def mcc_at_prevalence(functional: np.ndarray, model_scores: np.ndarray) -> float:
+    """MCC when the model calls as many variants functional as the assay does.
+
+    A model's scores carry no threshold of their own, so its top k scores are called
+    functional, k being the number of functional variants; splitting at the model's
+    median instead caps a perfect model far below 1 when few variants are functional.
+    Scores tied at the boundary are averaged over every order: with k calls fixed,
+    MCC is linear in the true positives, so the mean MCC is that of the mean count.
+    """
+    n, k = functional.size, int(functional.sum())
+    boundary = np.sort(model_scores)[n - k]
+    above = model_scores > boundary
+    tied = model_scores == boundary
+    true_positives = (
+        functional[above].sum() + (k - above.sum()) * functional[tied].mean()
+    )
+    return float((n * true_positives - k * k) / (k * (n - k)))
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
