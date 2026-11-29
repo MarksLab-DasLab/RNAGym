@@ -14,12 +14,13 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
+import pyBigWig
 import pytest
 import torch
 from polars.testing import assert_frame_equal
 
-from rnagym.clinical import common
-from rnagym.clinical.models import MODELS
+from rnagym.clinical import common, score_phylop
+from rnagym.clinical.models import MODELS, PREDICTORS, predictors_for
 from rnagym.clinical.score_evo2 import (
     reverse_complement,
     score_rows,
@@ -631,15 +632,254 @@ def test_mito_groups_have_one_benign_set():
 
 
 def test_settings_are_written_per_file_with_the_evaluator_hash(tmp_path):
-    args = argparse.Namespace(names=["a", "b"], bootstrap=1000, seed=1)
-    evaluate.write_settings(tmp_path, "a", args)
+    args = argparse.Namespace(names=["a", "b"], models=None, bootstrap=1000, seed=1)
+    evaluate.write_settings(tmp_path, "a", args, ["m1", "m2"])
     settings = json.loads((tmp_path / "a.settings.json").read_text())
     assert settings["names"] == ["a"] and settings["bootstrap"] == 1000
+    assert settings["models"] == ["m1", "m2"]
     assert (
         settings["evaluator_sha256"]
         == hashlib.sha256(open(evaluate.__file__, "rb").read()).hexdigest()
     )
     assert not (tmp_path / "settings.json").exists()
+
+
+# ---------------------------------------------------------------- PhyloP
+
+
+def test_phylop_spans_strip_shared_bases_and_flank_insertions():
+    cases = {
+        (100, "G", "T"): (99, 100, "changed_bases"),
+        (100, "GAAGTA", "G"): (100, 105, "changed_bases"),
+        (100, "TAG", "AA"): (99, 102, "changed_bases"),
+        (100, "TAG", "TCG"): (100, 101, "changed_bases"),
+        (100, "ACCTTGC", "GCAAGGT"): (99, 106, "changed_bases"),
+        (100, "C", "CG"): (99, 101, "insertion_flanks"),
+        (100, "A", "TA"): (98, 100, "insertion_flanks"),
+    }
+    for (pos, ref, alt), span in cases.items():
+        assert score_phylop.read_span(pos, ref, alt) == span
+    with pytest.raises(ValueError):
+        score_phylop.read_span(100, "A", "A")
+
+
+def test_phylop_reads_pseudoautosomal_chry_at_chrx():
+    to_chrx = score_phylop.to_chrx
+    assert to_chrx("chrY", 10_000, 10_001) == ("chrX", 10_000, 10_001, True)
+    assert to_chrx("chrY", 2_781_478, 2_781_479) == ("chrX", 2_781_478, 2_781_479, True)
+    assert to_chrx("chrY", 56_887_902, 56_887_903) == (
+        "chrX",
+        155_701_382,
+        155_701_383,
+        True,
+    )
+    assert to_chrx("chrY", 9_999, 10_000) == ("chrY", 9_999, 10_000, False)
+    assert to_chrx("chrY", 3_000_000, 3_000_001) == (
+        "chrY",
+        3_000_000,
+        3_000_001,
+        False,
+    )
+    assert to_chrx("chr1", 5, 6) == ("chr1", 5, 6, False)
+    for span in ((9_999, 10_001), (2_781_478, 2_781_480), (9_000, 2_790_000)):
+        with pytest.raises(ValueError):
+            to_chrx("chrY", *span)
+
+
+def write_track(path: Path, sizes: dict[str, int], values: dict[str, dict[int, float]]):
+    """Write a bigWig with these chromosome sizes and per-base values (0-based)."""
+    bw = pyBigWig.open(str(path), "w")
+    bw.addHeader(list(sizes.items()))
+    for chrom in sizes:
+        points = sorted(values.get(chrom, {}).items())
+        if points:
+            starts = [p for p, _ in points]
+            bw.addEntries(
+                [chrom] * len(points),
+                starts,
+                ends=[p + 1 for p in starts],
+                values=[v for _, v in points],
+            )
+    bw.close()
+
+
+def phylop_rows(rows: list[tuple[str, str, str, str]]) -> pl.DataFrame:
+    """Staged-like rows: (accession, pos, ref, alt), positions as staged text."""
+    return pl.DataFrame(
+        {
+            "row_id": list(range(len(rows))),
+            "cohort": [
+                "snv" if len(r[2]) == len(r[3]) == 1 else "nonsnv" for r in rows
+            ],
+            "group_id": list(range(len(rows))),
+            "chrom": [r[0] for r in rows],
+            "pos": [r[1] for r in rows],
+            "ref": [r[2] for r in rows],
+            "alt": [r[3] for r in rows],
+        }
+    )
+
+
+CHR1, CHRY = "NC_000001.11", "NC_000024.10"
+
+
+def toy_track(tmp_path: Path) -> Path:
+    path = tmp_path / "track.bw"
+    sizes = {"chr1": 1_000, "chrX": 3_000_000, "chrY": 3_000_000}
+    values = {
+        "chr1": {99: 2.0, 100: 4.0, 101: -1.0, 102: 3.0},
+        "chrX": {20_000: 5.0},
+        "chrY": {20_000: -7.0},
+    }
+    write_track(path, sizes, values)
+    return path
+
+
+def test_phylop_scores_match_hand_computation(tmp_path):
+    rows = phylop_rows(
+        [
+            (CHR1, "100", "G", "T"),  # base 99
+            (CHR1, "100", "GCAT", "G"),  # deleted bases 100..102: (4 - 1 + 3) / 3
+            (CHR1, "101", "A", "AT"),  # flanks 100 and 101: (4 - 1) / 2
+            (CHR1, "105", "T", "C"),  # base 104 has no value: 0
+            (CHR1, "100", "GC", "GA"),  # shared G stripped: base 100
+            (CHRY, "20001", "C", "A"),  # PAR1: read at chrX, not chrY's -7
+            (CHR1, "102", "TAGC", "T"),  # bases 102..104, two without a value: 3 / 3
+        ]
+    )
+    bw = pyBigWig.open(str(toy_track(tmp_path)))
+    got = score_phylop.score_rows(rows, bw)
+    assert got["phylop"].to_list() == [2.0, 2.0, 1.5, 0.0, 4.0, 5.0, 1.0]
+    assert got["score"].to_list() == [-x for x in got["phylop"].to_list()]
+    assert got["covered"].to_list() == [1, 3, 2, 0, 1, 1, 1]
+    assert got["n_bases"].to_list() == [1, 3, 2, 1, 1, 1, 3]
+    assert got["par_to_chrx"].to_list() == [False] * 5 + [True, False]
+    assert got["contained"].all()
+
+
+def test_phylop_track_without_chrm_skips_mito_files():
+    mito = phylop_rows([("NC_012920.1", "3243", "A", "G")])
+    nuclear = phylop_rows([(CHR1, "100", "G", "T")])
+    assert not score_phylop.scores_file(mito, {"chrM"})
+    assert score_phylop.scores_file(nuclear, {"chrM"})
+    assert score_phylop.scores_file(mito, set())
+    with pytest.raises(ValueError):
+        score_phylop.scores_file(pl.concat([mito, nuclear]), {"chrM"})
+    assert "phylop241way" in predictors_for("premrna_10101_snv")
+    assert predictors_for("premrna_10101_snv") == list(PREDICTORS)
+    for name in ("mt_rna", "mt_trna_cca"):
+        assert predictors_for(name) == [p for p in PREDICTORS if p != "phylop241way"]
+
+
+def test_phylop_tracks_must_have_the_grch38_chromosomes(tmp_path):
+    sizes = dict(score_phylop.GRCH38.values())
+    tracks = {
+        "full": sizes,
+        "no_chrm": {c: n for c, n in sizes.items() if c != "chrM"},
+        "short_chr2": sizes | {"chr2": 1_000},
+    }
+    opened = {}
+    for key, chroms in tracks.items():
+        write_track(tmp_path / f"{key}.bw", chroms, {"chr1": {0: 1.0}})
+        opened[key] = pyBigWig.open(str(tmp_path / f"{key}.bw"))
+    score_phylop.check_track(opened["full"], "phylop100way")
+    score_phylop.check_track(opened["no_chrm"], "phylop241way")
+    for key, track in (
+        ("full", "phylop241way"),  # a gap that is not there
+        ("no_chrm", "phylop100way"),  # a gap that is not declared
+        ("short_chr2", "phylop100way"),
+    ):
+        with pytest.raises(ValueError):
+            score_phylop.check_track(opened[key], track)
+
+
+def test_phylop_md5_is_checked_once_per_file(tmp_path):
+    track, cache = tmp_path / "t.bw", tmp_path / "verified.json"
+    track.write_bytes(b"track")
+    md5 = hashlib.md5(b"track").hexdigest()
+    score_phylop.verified(track, md5, cache)
+    assert common.known_good(track, f"md5:{md5}", cache)
+    with pytest.raises(ValueError):
+        score_phylop.verified(track, "0" * 32, cache)
+    track.write_bytes(b"other")  # a replaced file is checked again
+    with pytest.raises(ValueError):
+        score_phylop.verified(track, md5, cache)
+
+
+def test_phylop_track_replaced_during_its_md5_check_is_refused(tmp_path, monkeypatch):
+    track, cache = tmp_path / "t.bw", tmp_path / "verified.json"
+    track.write_bytes(b"track")
+    md5 = hashlib.md5(b"track").hexdigest()
+
+    def hash_then_replace(path: Path) -> str:
+        digest = hashlib.md5(path.read_bytes()).hexdigest()
+        new = path.with_suffix(".new")
+        new.write_bytes(b"track")
+        new.replace(path)  # same bytes, another file
+        return digest
+
+    monkeypatch.setattr(score_phylop, "file_md5", hash_then_replace)
+    with pytest.raises(RuntimeError):
+        score_phylop.verified(track, md5, cache)
+    assert not common.known_good(track, f"md5:{md5}", cache)
+
+
+def write_fasta(path: Path, records: dict[str, str], width: int = 60) -> None:
+    """Write a FASTA and its .fai index, lines of ``width`` bases."""
+    index, offset = [], 0
+    with path.open("w") as handle:
+        for name, seq in records.items():
+            header = f">{name}\n"
+            handle.write(header)
+            offset += len(header)
+            index.append(f"{name}\t{len(seq)}\t{offset}\t{width}\t{width + 1}")
+            lines = [seq[i : i + width] + "\n" for i in range(0, len(seq), width)]
+            handle.writelines(lines)
+            offset += sum(len(line) for line in lines)
+    Path(f"{path}.fai").write_text("\n".join(index) + "\n")
+
+
+def test_phylop_genome_check_rejects_wrong_alleles_and_par_copies(tmp_path):
+    rng = random.Random(1)
+    chr1 = "".join(rng.choice("ACGT") for _ in range(1_000))
+    chrx = "".join(rng.choice("ACGT") for _ in range(20_010))
+    chry = chrx[:20_000] + "C" + chrx[20_001:]
+    chrx = chrx[:20_000] + "C" + chrx[20_001:]
+    fasta = tmp_path / "genome.fa"
+    write_fasta(fasta, {"chr1": chr1, "chrX": chrx, "chrY": chry})
+    genome = score_phylop.Genome(fasta)
+    assert genome.fetch("chr1", 55, 70) == chr1[55:70]  # across a line break
+    bw = pyBigWig.open(str(toy_track(tmp_path)))
+    good = phylop_rows([(CHR1, "100", chr1[99], "A" if chr1[99] != "A" else "C")])
+    par = phylop_rows([(CHRY, "20001", "C", "A")])
+    assert score_phylop.score_rows(good, bw, genome)["phylop"].to_list() == [2.0]
+    assert score_phylop.score_rows(par, bw, genome)["phylop"].to_list() == [5.0]
+    wrong = "A" if chr1[99] != "A" else "C"
+    with pytest.raises(ValueError):
+        score_phylop.score_rows(phylop_rows([(CHR1, "100", wrong, "G")]), bw, genome)
+    write_fasta(
+        fasta, {"chr1": chr1, "chrX": chrx[:20_000] + "G" + chrx[20_001:], "chrY": chry}
+    )
+    with pytest.raises(ValueError):  # the chrX copy no longer matches chrY
+        score_phylop.score_rows(par, bw, score_phylop.Genome(fasta))
+
+
+def test_phylop_shards_merge_like_model_shards(tmp_path):
+    staged = tmp_path / "staged"
+    staged.mkdir()
+    rows = phylop_rows([(CHR1, "100", "G", "T"), (CHR1, "101", "A", "AT")])
+    rows.write_parquet(staged / "toy.parquet")
+    digest = hashlib.sha256((staged / "toy.parquet").read_bytes()).hexdigest()
+    (staged / "toy.summary.json").write_text(json.dumps({"staged_sha256": digest}))
+    args = argparse.Namespace(staged=staged, out=tmp_path / "scores", genome=None)
+    bw = pyBigWig.open(str(toy_track(tmp_path)))
+    guard = common.SourceGuard()
+    score_phylop.score_file(args, "toy", "phylop100way", bw, None, guard)
+    merged = merge(tmp_path / "scores" / "toy" / "phylop100way", staged, "toy", None)
+    assert merged["row_id"].to_list() == [0, 1]
+    assert merged["score"].to_list() == [-2.0, -1.5]
+    with pytest.raises(FileExistsError):  # a published shard is never overwritten
+        score_phylop.score_file(args, "toy", "phylop100way", bw, None, guard)
 
 
 # ---------------------------------------------------------------- checkpoint hashes
@@ -710,7 +950,8 @@ def fixture_scores(tmp_path: Path) -> Path:
     for name in FILES:
         wide = pl.read_parquet(FIXTURE / "scores" / f"{name}.parquet")
         (merged / name).mkdir(parents=True)
-        for model in MODELS:
+        assert wide.columns == ["row_id", *predictors_for(name)]
+        for model in predictors_for(name):
             wide.select("row_id", pl.col(model).alias("score")).write_parquet(
                 merged / name / f"{model}.parquet"
             )
@@ -776,6 +1017,24 @@ def test_leaderboard_rejects_a_missing_model(tmp_path):
     (merged / "mt_rna" / f"{MODELS[0]}.parquet").unlink()
     with pytest.raises(FileNotFoundError):
         evaluate.evaluate("mt_rna", FIXTURE / "staged", merged, MODELS, 0, SEED)
+
+
+def test_leaderboard_of_a_track_without_mito_scores(tmp_path):
+    merged = fixture_scores(tmp_path)
+    out = tmp_path / "evaluation"
+    evaluate.main(
+        ["--staged", str(FIXTURE / "staged"), "--merged", str(merged)]
+        + ["--names", *FILES, "--out", str(out), "--bootstrap", "0"]
+    )
+    board = tmp_path / "board"
+    leaderboard.write_tables(out, board, ["phylop241way"])
+    table = read_table(board / "leaderboard.csv")
+    assert table["model"].to_list() == ["phylop241way"]
+    assert table["mito"].is_null().all() and table["clinvar"].is_not_null().all()
+    assert read_table(board / "mito_strata.csv").is_empty()
+    readme = (board / "README.md").read_text()
+    assert "| 1 | PhyloP (241-way) |" in readme
+    assert "PhyloP (241-way) has no mito score" in readme
 
 
 def test_leaderboard_scores_are_plain_means(tmp_path):

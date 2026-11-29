@@ -9,7 +9,8 @@ from synonymous, earns nothing. A unit's macro averages its classes, and the
 ClinVar score averages the four units. Mitochondrial variants from MITOMAP are
 read on the processed RNA, and the mito score averages the tRNA and mRNA
 missense AUROC. Every model is compared on the variants all models scored.
-Higher is better; 0.5 is chance. [How the scores are made][3].
+Higher is better; 0.5 is chance. Four PhyloP conservation tracks are ranked
+with the models as a reference. [How the scores are made][3].
 
 <!-- BEGIN GENERATED TABLES -->
 ### ClinVar
@@ -22,45 +23,56 @@ Macro AUROC within consequence classes, then the mean of the four units. [95% in
 | 2 | Evo 2 (40B) | 0.77 | 0.81 | 0.70 | 0.83 | 0.72 |
 | 3 | Evo 2 (20B) | 0.77 | 0.81 | 0.70 | 0.83 | 0.72 |
 | 4 | Evo 2 (1B base) | 0.76 | 0.80 | 0.69 | 0.79 | 0.75 |
-| 5 | Nucleotide Transformer v3 (650M) | 0.66 | 0.70 | 0.64 | 0.67 | 0.61 |
-| 6 | AIDO.RNA (300M) | 0.59 | 0.58 | 0.62 | 0.59 | 0.56 |
-| 7 | Nucleotide Transformer v3 (100M) | 0.59 | 0.60 | 0.57 | 0.64 | 0.54 |
-| 8 | Nucleotide Transformer v3 (8M) | 0.58 | 0.56 | 0.55 | 0.63 | 0.57 |
-| 9 | RiNALMo | 0.57 | 0.56 | 0.64 | 0.54 | 0.52 |
-| 10 | AIDO.RNA (25M) | 0.53 | 0.50 | 0.58 | 0.51 | 0.54 |
-| 11 | AIDO.RNA (1.6B) | 0.53 | 0.51 | 0.60 | 0.49 | 0.50 |
-| 12 | AIDO.RNA (1M) | 0.52 | 0.47 | 0.53 | 0.52 | 0.55 |
-| 13 | AIDO.RNA (650M) | 0.52 | 0.50 | 0.59 | 0.49 | 0.49 |
-| 14 | RNAGenesis | 0.51 | 0.50 | 0.58 | 0.48 | 0.47 |
-| 15 | Orthrus | 0.50 | 0.48 | 0.52 | 0.50 | 0.52 |
-| 16 | RNA-FM | 0.49 | 0.48 | 0.58 | 0.47 | 0.44 |
+| 5 | PhyloP (100-way) | 0.75 | 0.79 | 0.75 | 0.73 | 0.72 |
+| 6 | PhyloP (470-way) | 0.74 | 0.79 | 0.75 | 0.72 | 0.71 |
+| 7 | PhyloP (447-way) | 0.73 | 0.80 | 0.76 | 0.70 | 0.68 |
+| 8 | PhyloP (241-way) | 0.72 | 0.79 | 0.76 | 0.69 | 0.66 |
+| 9 | Nucleotide Transformer v3 (650M) | 0.66 | 0.70 | 0.64 | 0.67 | 0.61 |
+| 10 | AIDO.RNA (300M) | 0.59 | 0.58 | 0.62 | 0.59 | 0.56 |
+| 11 | Nucleotide Transformer v3 (100M) | 0.59 | 0.60 | 0.57 | 0.64 | 0.54 |
+| 12 | Nucleotide Transformer v3 (8M) | 0.58 | 0.56 | 0.55 | 0.63 | 0.57 |
+| 13 | RiNALMo | 0.57 | 0.56 | 0.64 | 0.54 | 0.52 |
+| 14 | AIDO.RNA (25M) | 0.53 | 0.50 | 0.58 | 0.51 | 0.54 |
+| 15 | AIDO.RNA (1.6B) | 0.53 | 0.51 | 0.60 | 0.49 | 0.50 |
+| 16 | AIDO.RNA (1M) | 0.52 | 0.47 | 0.53 | 0.52 | 0.55 |
+| 17 | AIDO.RNA (650M) | 0.52 | 0.50 | 0.59 | 0.49 | 0.49 |
+| 18 | RNAGenesis | 0.51 | 0.50 | 0.58 | 0.48 | 0.47 |
+| 19 | Orthrus | 0.50 | 0.48 | 0.52 | 0.50 | 0.52 |
+| 20 | RNA-FM | 0.49 | 0.48 | 0.58 | 0.47 | 0.44 |
 
 ### Mitochondrial (MITOMAP)
 
-Mean of the tRNA and mRNA missense AUROC, on the processed RNA. Strata with fewer than 10 pathogenic or 10 benign variants are left out of the mito score: loss of function (7 P, 1 B), rRNA (2 P, 36 B), synonymous (1 P, 178 B), other coding (0 P, 3 B).
+Mean of the tRNA and mRNA missense AUROC, on the processed RNA. Strata with fewer than 10 pathogenic or 10 benign variants are left out of the mito score: loss of function (7 P, 1 B), rRNA (2 P, 36 B), synonymous (1 P, 178 B), other coding (0 P, 3 B). PhyloP (241-way) has no mito score: its track has no mitochondrial genome.
 
 | Rank | Model | Mito | tRNA + CCA (44 P, 18 B) | mRNA missense (41 P, 74 B) |
 |---:|:--|--:|--:|--:|
-| 1 | Evo 2 (40B) | 0.83 | 0.78 | 0.88 |
-| 2 | Evo 2 (20B) | 0.83 | 0.78 | 0.87 |
-| 3 | Evo 2 (7B) | 0.83 | 0.71 | 0.95 |
-| 4 | Evo 2 (1B base) | 0.82 | 0.73 | 0.91 |
-| 5 | AIDO.RNA (300M) | 0.73 | 0.66 | 0.80 |
-| 6 | AIDO.RNA (1.6B) | 0.73 | 0.91 | 0.54 |
-| 7 | AIDO.RNA (650M) | 0.71 | 0.92 | 0.50 |
-| 8 | RiNALMo | 0.66 | 0.85 | 0.47 |
-| 9 | Nucleotide Transformer v3 (650M) | 0.61 | 0.40 | 0.83 |
-| 10 | RNA-FM | 0.59 | 0.80 | 0.38 |
-| 11 | RNAGenesis | 0.59 | 0.74 | 0.43 |
-| 12 | AIDO.RNA (25M) | 0.52 | 0.52 | 0.52 |
-| 13 | Nucleotide Transformer v3 (100M) | 0.47 | 0.48 | 0.47 |
-| 14 | Orthrus | 0.47 | 0.56 | 0.39 |
-| 15 | Nucleotide Transformer v3 (8M) | 0.46 | 0.48 | 0.44 |
-| 16 | AIDO.RNA (1M) | 0.45 | 0.42 | 0.48 |
+| 1 | PhyloP (100-way) | 0.90 | 0.92 | 0.88 |
+| 2 | Evo 2 (40B) | 0.83 | 0.78 | 0.88 |
+| 3 | Evo 2 (20B) | 0.83 | 0.78 | 0.87 |
+| 4 | Evo 2 (7B) | 0.83 | 0.71 | 0.95 |
+| 5 | Evo 2 (1B base) | 0.82 | 0.73 | 0.91 |
+| 6 | AIDO.RNA (300M) | 0.73 | 0.66 | 0.80 |
+| 7 | AIDO.RNA (1.6B) | 0.73 | 0.91 | 0.54 |
+| 8 | PhyloP (470-way) | 0.72 | 0.73 | 0.70 |
+| 9 | AIDO.RNA (650M) | 0.71 | 0.92 | 0.50 |
+| 10 | RiNALMo | 0.66 | 0.85 | 0.47 |
+| 11 | PhyloP (447-way) | 0.61 | 0.67 | 0.56 |
+| 12 | Nucleotide Transformer v3 (650M) | 0.61 | 0.40 | 0.83 |
+| 13 | RNA-FM | 0.59 | 0.80 | 0.38 |
+| 14 | RNAGenesis | 0.59 | 0.74 | 0.43 |
+| 15 | AIDO.RNA (25M) | 0.52 | 0.52 | 0.52 |
+| 16 | Nucleotide Transformer v3 (100M) | 0.47 | 0.48 | 0.47 |
+| 17 | Orthrus | 0.47 | 0.56 | 0.39 |
+| 18 | Nucleotide Transformer v3 (8M) | 0.46 | 0.48 | 0.44 |
+| 19 | AIDO.RNA (1M) | 0.45 | 0.42 | 0.48 |
 <!-- END GENERATED TABLES -->
 
 Notes:
 
+* PhyloP reads alignments of many species (100 vertebrates; 241, 447 and 470
+  mammals) where the models read one sequence, and it scores positions, not
+  alleles. A variant's score is the mean PhyloP over the reference bases it
+  changes. These are the four tracks the Evo 2 paper compared against.
 * Evo 2 scores are the change in mean log-likelihood per token over the window.
   In the mature mRNA and mitochondrial RNA views the window is the whole
   transcript when it fits, so the score depends on its length. How to reduce
