@@ -43,6 +43,9 @@ MIN_CORRELATION = 0.95
 MODEL_OVERRIDE_VARIABLES = (
     "AIDO_RNA_MODEL_NAME",
     "AIDO_RNA_PREDICTION_NAME",
+    "EVA_LOCAL_PATH",
+    "EVA_MODEL_NAME",
+    "EVA_PREDICTION_NAME",
     "EVO2_MODEL_NAME",
     "EVO2_LOCAL_PATH",
     "EVO2_PREDICTION_NAME",
@@ -89,6 +92,18 @@ MODEL_FAMILIES = {
         ),
         model_variable="AIDO_RNA_MODEL_NAME",
         prediction_variable="AIDO_RNA_PREDICTION_NAME",
+    ),
+    "eva": ModelFamily(
+        launcher="baselines/EVA/score_eva.sh",
+        checkpoints=(
+            ("eva_21m", "eva_21m"),
+            ("eva_145m", "eva_145m"),
+            ("eva_437m", "eva_437m"),
+            ("eva_1.4b_glm", "eva_1.4b_glm"),
+            ("eva_1.4b_clm", "eva_1.4b_clm"),
+        ),
+        model_variable="EVA_MODEL_NAME",
+        prediction_variable="EVA_PREDICTION_NAME",
     ),
     "evmutation": ModelFamily(
         "baselines/EVmutation/run.sh", (), native_test="test_evmutation_scoring"

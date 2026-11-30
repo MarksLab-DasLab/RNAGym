@@ -77,6 +77,52 @@ transformers = "==4.45.2"
 check-published = "python -m rnagym.fitness.tasks.check_published aido-rna"
 predict = "bash baselines/AIDO_RNA/score_aido_rna.sh"
 
+[feature.eva.activation.env]
+# The import hook only repairs libcuda paths inside the authors' containers
+EVA_SKIP_RUNTIME_ENV = "1"
+# GPU targets of the authors' image, so the MoE extensions build without a GPU
+TORCH_CUDA_ARCH_LIST = "7.5;8.0;9.0"
+
+[feature.eva.dependencies]
+cuda-cudart-dev = "12.4.*"
+# conda-forge lays out headers under targets/, as its nvcc expects
+cuda-nvcc = { version = "12.4.*", channel = "conda-forge" }
+cuda-version = "12.4.*"
+# conda-forge nvcc 12.4 accepts gcc below 13
+gxx = "12.*"
+# Headers that torch's ATen CUDA headers include
+libcublas-dev = "*"
+libcusolver-dev = "*"
+libcusparse-dev = "*"
+ninja = "==1.11.1"
+numpy = "2.0.*"
+# Build tools of the authors' image; MegaBlocks requires packaging below 24.2
+packaging = "==23.2"
+pip = "25.*"
+python = "3.11.*"
+setuptools = "==69.5.1"
+wheel = "==0.45.1"
+
+[feature.eva.pypi-dependencies]
+eva-rna = { git = "https://github.com/GENTEL-lab/EVA.git", rev = "a9fe9a2e84a5eed78bdea4b7dbc4e299e3fc2ea1" }
+huggingface-hub = "==0.34.4"
+stanford-stk = "==0.7.1"
+tokenizers = "==0.21.4"
+torch = "==2.5.1"
+transformers = "==4.55.0"
+triton = "==3.1.0"
+
+[feature.eva.tasks]
+moe = "bash sh/build-eva-moe.sh"
+
+[feature.eva.tasks.check-published]
+cmd = "python -m rnagym.fitness.tasks.check_published eva"
+depends-on = ["moe"]
+
+[feature.eva.tasks.predict]
+cmd = "bash baselines/EVA/score_eva.sh"
+depends-on = ["moe"]
+
 [feature.evmutation.dependencies]
 hhsuite = "3.*"
 plmc = "==20221105"
@@ -281,6 +327,7 @@ depends-on = ["source", "weights"]
 [environments]
 default = { solve-group = "default" }
 aido-rna = { features = ["model", "aido-rna"], no-default-feature = true }
+eva = { features = ["model", "eva"], no-default-feature = true }
 evmutation = { features = ["model", "evmutation"], no-default-feature = true }
 evo = { features = ["model", "evo"], no-default-feature = true }
 evo2 = { features = ["model", "evo2"], no-default-feature = true }

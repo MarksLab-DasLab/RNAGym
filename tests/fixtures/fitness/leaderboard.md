@@ -17,15 +17,20 @@
 | 12 | Evo 2 (1B base) | 0.04 | 0.57 | -0.33 | 0.10 |
 | 13 | RNA-FM | 0.10 | 0.56 | -0.37 | 0.09 |
 | 14 | Evo 1.5 | 0.06 | 0.57 | -0.41 | 0.07 |
-| 15 | AIDO.RNA (300M) | -0.02 | 0.52 | -0.49 | 0.00 |
-| 16 | AIDO.RNA (25M) | -0.07 | 0.53 | -0.50 | -0.01 |
-| 17 | Nucleotide Transformer v3 (8M) | 0.03 | 0.39 | -0.50 | -0.03 |
-| 18 | Nucleotide Transformer v3 (650M) | -0.01 | 0.45 | -0.55 | -0.04 |
-| 19 | Nucleotide Transformer v3 (100M) | 0.00 | 0.43 | -0.55 | -0.04 |
-| 20 | GenSLM (2.5B) | -0.05 | 0.04 | -0.12 | -0.04 |
-| 21 | Evo 1 | -0.04 | 0.06 | -0.33 | -0.10 |
-| 22 | AIDO.RNA (1M) | 0.02 | 0.15 | -0.51 | -0.11 |
-| 23 | Orthrus | -0.05 | -0.11 | -0.24 | -0.14 |
+| 15 | EVA (1.4B GLM) | -0.10 | 0.44 | -0.30 | 0.01 |
+| 16 | EVA (1.4B CLM) | -0.13 | 0.49 | -0.32 | 0.01 |
+| 17 | AIDO.RNA (300M) | -0.02 | 0.52 | -0.49 | 0.00 |
+| 18 | AIDO.RNA (25M) | -0.07 | 0.53 | -0.50 | -0.01 |
+| 19 | Nucleotide Transformer v3 (8M) | 0.03 | 0.39 | -0.50 | -0.03 |
+| 20 | Nucleotide Transformer v3 (650M) | -0.01 | 0.45 | -0.55 | -0.04 |
+| 21 | Nucleotide Transformer v3 (100M) | 0.00 | 0.43 | -0.55 | -0.04 |
+| 22 | EVA (437M) | -0.06 | 0.11 | -0.17 | -0.04 |
+| 23 | GenSLM (2.5B) | -0.05 | 0.04 | -0.12 | -0.04 |
+| 24 | Evo 1 | -0.04 | 0.06 | -0.33 | -0.10 |
+| 25 | AIDO.RNA (1M) | 0.02 | 0.15 | -0.51 | -0.11 |
+| 26 | EVA (21M) | 0.02 | -0.13 | -0.29 | -0.13 |
+| 27 | Orthrus | -0.05 | -0.11 | -0.24 | -0.14 |
+| 28 | EVA (145M) | 0.03 | -0.19 | -0.26 | -0.14 |
 
 Assays of the same RNA molecule are averaged before their category (Domingo_2018_tRNA with Li_2016_tRNA, Zhang_2024_line1_mini_ribozyme with Zhang_2024_line1_full_ribozyme), as ProteinGym averages the assays of one protein.
 
@@ -52,15 +57,20 @@ Ribozyme, by mutation count (molecules):
 | Evo 2 (1B base) | 0.08 | 0.40 |
 | RNA-FM | 0.13 | 0.08 |
 | Evo 1.5 | 0.36 | 0.50 |
+| EVA (1.4B GLM) | 0.12 | 0.24 |
+| EVA (1.4B CLM) | 0.03 | 0.06 |
 | AIDO.RNA (300M) | 0.12 | 0.47 |
 | AIDO.RNA (25M) | 0.10 | 0.48 |
 | Nucleotide Transformer v3 (8M) | 0.30 | 0.26 |
 | Nucleotide Transformer v3 (650M) | 0.20 | 0.36 |
 | Nucleotide Transformer v3 (100M) | 0.21 | 0.48 |
+| EVA (437M) | 0.07 | 0.23 |
 | GenSLM (2.5B) | -0.02 | 0.10 |
 | Evo 1 | 0.33 | 0.58 |
 | AIDO.RNA (1M) | 0.10 | 0.54 |
+| EVA (21M) | 0.05 | 0.21 |
 | Orthrus | -0.18 | -0.05 |
+| EVA (145M) | 0.26 | 0.28 |
 
 tRNA, by mutation count (molecules):
 
@@ -79,15 +89,20 @@ tRNA, by mutation count (molecules):
 | Evo 2 (1B base) | 0.38 | 0.15 |
 | RNA-FM | 0.00 | 0.24 |
 | Evo 1.5 | 0.12 | 0.11 |
+| EVA (1.4B GLM) | 0.13 | 0.13 |
+| EVA (1.4B CLM) | 0.00 | 0.06 |
 | AIDO.RNA (300M) | 0.23 | 0.11 |
 | AIDO.RNA (25M) | 0.18 | 0.07 |
 | Nucleotide Transformer v3 (8M) | 0.03 | 0.10 |
 | Nucleotide Transformer v3 (650M) | 0.14 | 0.21 |
 | Nucleotide Transformer v3 (100M) | 0.24 | 0.03 |
+| EVA (437M) | 0.09 | 0.09 |
 | GenSLM (2.5B) | 0.00 | -0.23 |
 | Evo 1 | -0.06 | -0.13 |
 | AIDO.RNA (1M) | 0.14 | -0.12 |
+| EVA (21M) | -0.16 | 0.18 |
 | Orthrus | 0.02 | -0.17 |
+| EVA (145M) | 0.03 | 0.01 |
 
 Aptamer, by mutation count (molecules):
 
@@ -106,15 +121,20 @@ Aptamer, by mutation count (molecules):
 | Evo 2 (1B base) | -0.22 | -0.31 |
 | RNA-FM | -0.22 | -0.09 |
 | Evo 1.5 | -0.19 | -0.40 |
+| EVA (1.4B GLM) | -0.22 | -0.17 |
+| EVA (1.4B CLM) | -0.22 | -0.21 |
 | AIDO.RNA (300M) | 0.03 | -0.43 |
 | AIDO.RNA (25M) | -0.06 | -0.41 |
 | Nucleotide Transformer v3 (8M) | -0.17 | -0.31 |
 | Nucleotide Transformer v3 (650M) | -0.10 | -0.35 |
 | Nucleotide Transformer v3 (100M) | -0.15 | -0.36 |
+| EVA (437M) | -0.03 | -0.22 |
 | GenSLM (2.5B) | 0.10 | 0.13 |
 | Evo 1 | -0.14 | -0.07 |
 | AIDO.RNA (1M) | -0.13 | -0.39 |
+| EVA (21M) | -0.14 | -0.17 |
 | Orthrus | -0.25 | -0.09 |
+| EVA (145M) | -0.06 | -0.14 |
 <!-- END GENERATED TABLES -->
 
 [5]: evmutation_coverage.csv
