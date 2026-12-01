@@ -33,6 +33,42 @@ name. A data directory set up before this column existed needs the current
 `reference_sheet_final.csv`, or `performance_fitness` stops with a missing
 column error.
 
+## Binarization
+
+AUC and MCC need functional and dead labels. A variant is functional when its
+`DMS_score` is at least `DMS_binarization_cutoff`, so ties at the cutoff are
+functional. As in ProteinGym, `DMS_binarization_method` is `manual` or `median`,
+and `DMS_binarization_basis` says where each cutoff comes from.
+
+* **`manual`:** the source paper's detection limit or functional criterion,
+  where it states one (Guy 2014, Kobori 2015 J1/2 and P4, Kobori 2018, Li 2016,
+  Tome 2014 GFP, Zhang 2020, Janzen 2022, Pitt 2010). Otherwise, the background
+  measured on variants that must be inactive: catalytic-site mutants for four
+  Roberts 2023 assays and McRae 2024 5TU, and the shared background of
+  high-order mutants for Kobori 2015 twister. The 37 coding assays use ProteinGym's manual cutoff
+  where ProteinGym has one.
+* **`median`:** the median of the scored variants, for assays with no
+  validated cutoff. It splits higher from lower scores and makes no claim that
+  the lower half is inactive. Ties can put more than half of an assay above it.
+
+The cutoff applies to the whole assay, so single- and multiple-mutant subsets
+keep the same labels, and a subset holding one class has no AUC or MCC. MCC
+calls a model's top k variants functional, where k is the number of functional
+variants, and averages over every order of scores tied at that boundary.
+
+`DMS_binarization_flag` marks a caution on an assay's labels and is copied into
+the assay-level results. An empty flag means no specific caution was
+identified, not that the labels were shown to replicate. One assay is flagged:
+
+* `median_in_noisy_range`, `Peri_2022_ribozyme`: its median (0.0096) lies in the
+  low-activity range where the source reports rising measurement error
+  (fitness < 0.15, 95% of variants). The released data has no replicates to
+  check how well its labels reproduce, so read its AUC and MCC with caution.
+
+A data directory set up before these columns existed needs the current
+`reference_sheet_final.csv`, or `performance_fitness` stops with a missing
+column error.
+
 ## Alignment queries
 
 `ALIGNMENT_QUERY_SEQ` is `RAW_CONSTRUCT_SEQ` with every position that must not
