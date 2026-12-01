@@ -68,6 +68,8 @@ ignore-missing-imports = [
   "paddle",
   "paddlenlp.*",
   "pandas",
+  # A compiled extension without type stubs
+  "pyBigWig",
   "rinalmo.*",
   "safetensors.*",
   "stripedhyena.*",

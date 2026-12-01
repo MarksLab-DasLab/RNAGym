@@ -109,6 +109,8 @@ class ConfigClinical(_Config):
     SCORE_DIR = DATA_DIR / "scores"
     MERGED_DIR = DATA_DIR / "merged"
     EVALUATION_DIR = DATA_DIR / "evaluation"
+    # UCSC PhyloP bigWigs (models.PHYLOP), about 41 GB together
+    PHYLOP_DIR = DATA_DIR / "phylop"
 
 
 class ConfigRiboseek(_Config):

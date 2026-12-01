@@ -6,6 +6,7 @@
 | `staged/` | The files as scoring reads them, from `prepare` |
 | `scores/` | One shard directory per file and model, from `score` |
 | `merged/` | One parquet per file and model, from `merge` |
+| `phylop/` | The UCSC PhyloP tracks, from `phylop-fetch` |
 | `evaluation/` | Per-class AUROC tables, from `evaluate` |
 
 ## Released files
@@ -27,4 +28,5 @@ its export summary.
 the leaderboard can be rebuilt without a GPU. The pre-mRNA scores were made
 from the files before a later correction of `consequence_groups`, which changed
 no sequence or label, so `merge` cannot remake them from `staged/`; they
-evaluate as they are, joined on `row_id`.
+evaluate as they are, joined on `row_id`. The PhyloP scores are made on a CPU
+from the tracks: `phylop-fetch`, `phylop`, then `merge`.

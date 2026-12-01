@@ -15,6 +15,9 @@ mt_rna,nonsnv,model_rows,mito:all_benign,all,evo2_1b_base,13,3,false,0.8125,0.94
 mt_rna,nonsnv,model_rows,mito:all_benign,all,evo2_7b,13,3,false,0.8125,0.8717948717948718,0.9674927636466099,0.5621794871794872,1.0,0
 mt_rna,nonsnv,model_rows,mito:all_benign,all,evo2_20b,13,3,false,0.8125,0.7948717948717948,0.9383413594952057,0.3736013986013986,1.0,0
 mt_rna,nonsnv,model_rows,mito:all_benign,all,evo2_40b,13,3,false,0.8125,0.8461538461538461,0.9589457550996012,0.41013986013986015,1.0,0
+mt_rna,nonsnv,model_rows,mito:all_benign,all,phylop100way,13,3,false,0.8125,1.0,1.0,1.0,1.0,0
+mt_rna,nonsnv,model_rows,mito:all_benign,all,phylop447way,13,3,false,0.8125,0.5256410256410257,0.8298573221650145,0.0,1.0,0
+mt_rna,nonsnv,model_rows,mito:all_benign,all,phylop470way,13,3,false,0.8125,0.4358974358974359,0.8151442574519496,0.07916666666666666,1.0,0
 mt_rna,nonsnv,complete_cases,mito:all_benign,all,rna_fm,8,2,false,0.8,0.4375,0.8552579365079366,0.10666666666666666,0.75,3
 mt_rna,nonsnv,complete_cases,mito:all_benign,all,rinalmo,8,2,false,0.8,0.625,0.9159722222222222,0.24,1.0,3
 mt_rna,nonsnv,complete_cases,mito:all_benign,all,rnagenesis,8,2,false,0.8,0.6875,0.9293650793650794,0.4733333333333334,1.0,3
@@ -31,6 +34,9 @@ mt_rna,nonsnv,complete_cases,mito:all_benign,all,evo2_1b_base,8,2,false,0.8,0.87
 mt_rna,nonsnv,complete_cases,mito:all_benign,all,evo2_7b,8,2,false,0.8,0.75,0.9317956349206349,0.35384615384615387,1.0,3
 mt_rna,nonsnv,complete_cases,mito:all_benign,all,evo2_20b,8,2,false,0.8,0.6875,0.906795634920635,0.18,1.0,3
 mt_rna,nonsnv,complete_cases,mito:all_benign,all,evo2_40b,8,2,false,0.8,0.8125,0.9526289682539683,0.32,1.0,3
+mt_rna,nonsnv,complete_cases,mito:all_benign,all,phylop100way,8,2,false,0.8,1.0,1.0,1.0,1.0,3
+mt_rna,nonsnv,complete_cases,mito:all_benign,all,phylop447way,8,2,false,0.8,0.40625,0.8118055555555556,0.0,0.9714285714285714,3
+mt_rna,nonsnv,complete_cases,mito:all_benign,all,phylop470way,8,2,false,0.8,0.5625,0.844295634920635,0.07948717948717948,1.0,3
 mt_rna,nonsnv,complete_cases,mito:all_benign,all,baseline_frequency,8,2,false,0.8,1.0,1.0,1.0,1.0,3
 mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,rna_fm,9,0,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,rinalmo,9,0,false,,,,,,
@@ -48,6 +54,9 @@ mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,evo2_1b_base,9,0,fa
 mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,evo2_7b,9,0,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,evo2_20b,9,0,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,evo2_40b,9,0,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,phylop100way,9,0,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,phylop447way,9,0,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,lof_or_indel_coding,phylop470way,9,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,rna_fm,7,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,rinalmo,7,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,rnagenesis,7,0,false,,,,,,
@@ -64,6 +73,9 @@ mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,evo2_1b_base,7,
 mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,evo2_7b,7,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,evo2_20b,7,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,evo2_40b,7,0,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,phylop100way,7,0,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,phylop447way,7,0,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,phylop470way,7,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,lof_or_indel_coding,baseline_frequency,7,0,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,rna_fm,2,0,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,rinalmo,2,0,false,,,,,,
@@ -81,6 +93,9 @@ mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,evo2_1b_base,2,0,false
 mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,evo2_7b,2,0,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,evo2_20b,2,0,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,evo2_40b,2,0,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,phylop100way,2,0,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,phylop447way,2,0,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,missense_variant,phylop470way,2,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,rna_fm,0,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,rinalmo,0,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,rnagenesis,0,0,false,,,,,,
@@ -97,6 +112,9 @@ mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,evo2_1b_base,0,0,f
 mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,evo2_7b,0,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,evo2_20b,0,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,evo2_40b,0,0,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,phylop100way,0,0,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,phylop447way,0,0,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,phylop470way,0,0,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,missense_variant,baseline_frequency,0,0,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,rna_fm,0,2,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,rinalmo,0,2,false,,,,,,
@@ -114,6 +132,9 @@ mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,evo2_1b_base,0,2,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,evo2_7b,0,2,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,evo2_20b,0,2,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,evo2_40b,0,2,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,phylop100way,0,2,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,phylop447way,0,2,false,,,,,,
+mt_rna,nonsnv,model_rows,mito:all_benign,rRNA,phylop470way,0,2,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,rna_fm,0,1,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,rinalmo,0,1,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,rnagenesis,0,1,false,,,,,,
@@ -130,6 +151,9 @@ mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,evo2_1b_base,0,1,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,evo2_7b,0,1,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,evo2_20b,0,1,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,evo2_40b,0,1,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,phylop100way,0,1,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,phylop447way,0,1,false,,,,,,
+mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,phylop470way,0,1,false,,,,,,
 mt_rna,nonsnv,complete_cases,mito:all_benign,rRNA,baseline_frequency,0,1,false,,,,,,
 mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,rna_fm,2,1,false,0.6666666666666666,1.0,1.0,1.0,1.0,10
 mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,rinalmo,2,1,false,0.6666666666666666,1.0,1.0,1.0,1.0,10
@@ -147,6 +171,9 @@ mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,evo2_1b_base,2,1,false,0.666666666
 mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,evo2_7b,2,1,false,0.6666666666666666,0.5,0.8333333333333333,0.0,1.0,10
 mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,evo2_20b,2,1,false,0.6666666666666666,1.0,1.0,1.0,1.0,10
 mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,evo2_40b,2,1,false,0.6666666666666666,1.0,1.0,1.0,1.0,10
+mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,phylop100way,2,1,false,0.6666666666666666,1.0,1.0,1.0,1.0,10
+mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,phylop447way,2,1,false,0.6666666666666666,0.75,0.8333333333333333,0.5,1.0,10
+mt_rna,nonsnv,model_rows,mito:all_benign,tRNA,phylop470way,2,1,false,0.6666666666666666,0.5,0.8333333333333333,0.0,1.0,10
 mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,rna_fm,1,1,false,0.5,1.0,1.0,1.0,1.0,12
 mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,rinalmo,1,1,false,0.5,1.0,1.0,1.0,1.0,12
 mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,rnagenesis,1,1,false,0.5,1.0,1.0,1.0,1.0,12
@@ -163,6 +190,9 @@ mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,evo2_1b_base,1,1,false,0.5,1.0
 mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,evo2_7b,1,1,false,0.5,0.0,0.5,0.0,0.0,12
 mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,evo2_20b,1,1,false,0.5,1.0,1.0,1.0,1.0,12
 mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,evo2_40b,1,1,false,0.5,1.0,1.0,1.0,1.0,12
+mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,phylop100way,1,1,false,0.5,1.0,1.0,1.0,1.0,12
+mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,phylop447way,1,1,false,0.5,1.0,1.0,1.0,1.0,12
+mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,phylop470way,1,1,false,0.5,0.0,0.5,0.0,0.0,12
 mt_rna,nonsnv,complete_cases,mito:all_benign,tRNA,baseline_frequency,1,1,false,0.5,1.0,1.0,1.0,1.0,12
 mt_rna,snv,model_rows,mito:all_benign,all,rna_fm,95,310,true,0.2345679012345679,0.6182682512733446,0.36213427558792755,0.49167801445492654,0.7193742029624348,0
 mt_rna,snv,model_rows,mito:all_benign,all,rinalmo,95,310,true,0.2345679012345679,0.6655687606112054,0.34868445878878357,0.5565108716590661,0.7580340358957877,0
@@ -180,6 +210,9 @@ mt_rna,snv,model_rows,mito:all_benign,all,evo2_1b_base,95,310,true,0.23456790123
 mt_rna,snv,model_rows,mito:all_benign,all,evo2_7b,95,310,true,0.2345679012345679,0.8719864176570459,0.7508564374204403,0.7996142147194875,0.9142925401994708,0
 mt_rna,snv,model_rows,mito:all_benign,all,evo2_20b,95,310,true,0.2345679012345679,0.8856027164685908,0.7911923324715523,0.8000298558250828,0.9431979180539746,0
 mt_rna,snv,model_rows,mito:all_benign,all,evo2_40b,95,310,true,0.2345679012345679,0.8880475382003395,0.7929977690785466,0.803853677197302,0.9450242934885945,0
+mt_rna,snv,model_rows,mito:all_benign,all,phylop100way,95,310,true,0.2345679012345679,0.9221052631578948,0.8067863606365343,0.9078237556084381,0.9398771896858114,0
+mt_rna,snv,model_rows,mito:all_benign,all,phylop447way,95,310,true,0.2345679012345679,0.6460271646859084,0.3303491302767741,0.5849443223176768,0.694760896313473,0
+mt_rna,snv,model_rows,mito:all_benign,all,phylop470way,95,310,true,0.2345679012345679,0.7681154499151104,0.4915785820210202,0.7257099224556625,0.8068226565608627,0
 mt_rna,snv,complete_cases,mito:all_benign,all,rna_fm,83,310,true,0.21119592875318066,0.6257287213369608,0.34726029843038225,0.4894255098975722,0.7314917471617111,0
 mt_rna,snv,complete_cases,mito:all_benign,all,rinalmo,83,310,true,0.21119592875318066,0.6755926933540614,0.32862388954294974,0.575664676070504,0.7721043957374892,0
 mt_rna,snv,complete_cases,mito:all_benign,all,rnagenesis,83,310,true,0.21119592875318066,0.6747182277497085,0.5631241581445319,0.5359072258538995,0.7498760425151987,0
@@ -196,6 +229,9 @@ mt_rna,snv,complete_cases,mito:all_benign,all,evo2_1b_base,83,310,true,0.2111959
 mt_rna,snv,complete_cases,mito:all_benign,all,evo2_7b,83,310,true,0.21119592875318066,0.858181111542946,0.7190250379057371,0.7745967667805026,0.9021097553996729,0
 mt_rna,snv,complete_cases,mito:all_benign,all,evo2_20b,83,310,true,0.21119592875318066,0.8750874465604352,0.7689208364198624,0.7863481477741668,0.9375680186435846,0
 mt_rna,snv,complete_cases,mito:all_benign,all,evo2_40b,83,310,true,0.21119592875318066,0.877808006218422,0.7707610196752538,0.7906653289560892,0.9397478876452131,0
+mt_rna,snv,complete_cases,mito:all_benign,all,phylop100way,83,310,true,0.21119592875318066,0.9262728332685581,0.7858771706480231,0.9131978914393887,0.9443410049357918,0
+mt_rna,snv,complete_cases,mito:all_benign,all,phylop447way,83,310,true,0.21119592875318066,0.6479401476875243,0.3034543709838914,0.5810567620690026,0.6978752659849666,0
+mt_rna,snv,complete_cases,mito:all_benign,all,phylop470way,83,310,true,0.21119592875318066,0.7715701515740381,0.45947545194227507,0.7231895989867374,0.813675417223075,0
 mt_rna,snv,complete_cases,mito:all_benign,all,baseline_frequency,83,310,true,0.21119592875318066,0.9999611348620288,0.9998565691336776,0.9998040488392915,1.0,0
 mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,rna_fm,7,1,false,0.875,0.5714285714285714,0.9379251700680272,0.27708333333333335,0.9593749999999999,6
 mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,rinalmo,7,1,false,0.875,0.7142857142857143,0.9617346938775511,0.3011904761904762,0.8708333333333332,6
@@ -213,6 +249,9 @@ mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,evo2_1b_base,7,1,false
 mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,evo2_7b,7,1,false,0.875,1.0,1.0,1.0,1.0,6
 mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,evo2_20b,7,1,false,0.875,1.0,1.0,1.0,1.0,6
 mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,evo2_40b,7,1,false,0.875,1.0,1.0,1.0,1.0,6
+mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,phylop100way,7,1,false,0.875,1.0,1.0,1.0,1.0,6
+mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,phylop447way,7,1,false,0.875,1.0,1.0,1.0,1.0,6
+mt_rna,snv,model_rows,mito:all_benign,lof_or_indel_coding,phylop470way,7,1,false,0.875,0.8571428571428571,0.9821428571428572,0.540625,1.0,6
 mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,rna_fm,5,1,false,0.8333333333333334,0.4,0.8766666666666667,0.16,0.7474999999999999,7
 mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,rinalmo,5,1,false,0.8333333333333334,0.8,0.9666666666666666,0.43000000000000005,1.0,7
 mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,rnagenesis,5,1,false,0.8333333333333334,0.4,0.8766666666666667,0.0,0.725,7
@@ -229,6 +268,9 @@ mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,evo2_1b_base,5,1,f
 mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,evo2_7b,5,1,false,0.8333333333333334,1.0,1.0,1.0,1.0,7
 mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,evo2_20b,5,1,false,0.8333333333333334,1.0,1.0,1.0,1.0,7
 mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,evo2_40b,5,1,false,0.8333333333333334,1.0,1.0,1.0,1.0,7
+mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,phylop100way,5,1,false,0.8333333333333334,1.0,1.0,1.0,1.0,7
+mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,phylop447way,5,1,false,0.8333333333333334,1.0,1.0,1.0,1.0,7
+mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,phylop470way,5,1,false,0.8333333333333334,0.8,0.9666666666666667,0.45142857142857146,1.0,7
 mt_rna,snv,complete_cases,mito:all_benign,lof_or_indel_coding,baseline_frequency,5,1,false,0.8333333333333334,1.0,1.0,1.0,1.0,7
 mt_rna,snv,model_rows,mito:all_benign,missense_variant,rna_fm,41,74,true,0.3565217391304348,0.3833223467369809,0.36089051550105916,0.22099143206854344,0.4731711644127248,0
 mt_rna,snv,model_rows,mito:all_benign,missense_variant,rinalmo,41,74,true,0.3565217391304348,0.4673698088332235,0.4510516802443181,0.2845822996127896,0.5916877492332497,0
@@ -246,6 +288,9 @@ mt_rna,snv,model_rows,mito:all_benign,missense_variant,evo2_1b_base,41,74,true,0
 mt_rna,snv,model_rows,mito:all_benign,missense_variant,evo2_7b,41,74,true,0.3565217391304348,0.946605141727093,0.9011636902051351,0.8981400793024426,0.9594906156108427,0
 mt_rna,snv,model_rows,mito:all_benign,missense_variant,evo2_20b,41,74,true,0.3565217391304348,0.8724456163480554,0.7766753257130093,0.7912268841272346,0.9166453844731026,0
 mt_rna,snv,model_rows,mito:all_benign,missense_variant,evo2_40b,41,74,true,0.3565217391304348,0.8757415952537904,0.7793563376782537,0.7937427654424919,0.9194703069238805,0
+mt_rna,snv,model_rows,mito:all_benign,missense_variant,phylop100way,41,74,true,0.3565217391304348,0.8783783783783784,0.8344465250804003,0.7953202675291925,0.9666859887031778,0
+mt_rna,snv,model_rows,mito:all_benign,missense_variant,phylop447way,41,74,true,0.3565217391304348,0.5555372445616348,0.4227709903867337,0.4598888303207407,0.6477710375460628,0
+mt_rna,snv,model_rows,mito:all_benign,missense_variant,phylop470way,41,74,true,0.3565217391304348,0.7048450889914305,0.5626822059898289,0.6214828416293304,0.7930723535817065,0
 mt_rna,snv,complete_cases,mito:all_benign,missense_variant,rna_fm,33,74,true,0.308411214953271,0.3476658476658477,0.2942251622048463,0.1877067188585758,0.43648046320090655,0
 mt_rna,snv,complete_cases,mito:all_benign,missense_variant,rinalmo,33,74,true,0.308411214953271,0.4520884520884521,0.38899217354028626,0.28769940996503496,0.5617045218751496,0
 mt_rna,snv,complete_cases,mito:all_benign,missense_variant,rnagenesis,33,74,true,0.308411214953271,0.40786240786240785,0.2871607383151066,0.228400895979021,0.47242432283602814,0
@@ -262,6 +307,9 @@ mt_rna,snv,complete_cases,mito:all_benign,missense_variant,evo2_1b_base,33,74,tr
 mt_rna,snv,complete_cases,mito:all_benign,missense_variant,evo2_7b,33,74,true,0.308411214953271,0.9381654381654382,0.8650291875701772,0.8770608030143876,0.9549676379942981,0
 mt_rna,snv,complete_cases,mito:all_benign,missense_variant,evo2_20b,33,74,true,0.308411214953271,0.8566748566748567,0.7102678733288159,0.7473940925802138,0.906214809606004,0
 mt_rna,snv,complete_cases,mito:all_benign,missense_variant,evo2_40b,33,74,true,0.308411214953271,0.8607698607698607,0.7137990663961593,0.7508660992806213,0.9097599511872322,0
+mt_rna,snv,complete_cases,mito:all_benign,missense_variant,phylop100way,33,74,true,0.308411214953271,0.9058149058149059,0.8235667546581453,0.8444842197545295,0.9766747305816839,0
+mt_rna,snv,complete_cases,mito:all_benign,missense_variant,phylop447way,33,74,true,0.308411214953271,0.5685913185913186,0.36724931809323946,0.4680091354723708,0.6534582279173032,0
+mt_rna,snv,complete_cases,mito:all_benign,missense_variant,phylop470way,33,74,true,0.308411214953271,0.7125307125307125,0.5232037580015341,0.6480605978838575,0.7802717699082936,0
 mt_rna,snv,complete_cases,mito:all_benign,missense_variant,baseline_frequency,33,74,true,0.308411214953271,0.9995904995904996,0.999108734402852,0.9982417052469136,1.0,0
 mt_rna,snv,model_rows,mito:all_benign,other_coding,rna_fm,0,3,false,,,,,,
 mt_rna,snv,model_rows,mito:all_benign,other_coding,rinalmo,0,3,false,,,,,,
@@ -279,6 +327,9 @@ mt_rna,snv,model_rows,mito:all_benign,other_coding,evo2_1b_base,0,3,false,,,,,,
 mt_rna,snv,model_rows,mito:all_benign,other_coding,evo2_7b,0,3,false,,,,,,
 mt_rna,snv,model_rows,mito:all_benign,other_coding,evo2_20b,0,3,false,,,,,,
 mt_rna,snv,model_rows,mito:all_benign,other_coding,evo2_40b,0,3,false,,,,,,
+mt_rna,snv,model_rows,mito:all_benign,other_coding,phylop100way,0,3,false,,,,,,
+mt_rna,snv,model_rows,mito:all_benign,other_coding,phylop447way,0,3,false,,,,,,
+mt_rna,snv,model_rows,mito:all_benign,other_coding,phylop470way,0,3,false,,,,,,
 mt_rna,snv,complete_cases,mito:all_benign,other_coding,rna_fm,0,3,false,,,,,,
 mt_rna,snv,complete_cases,mito:all_benign,other_coding,rinalmo,0,3,false,,,,,,
 mt_rna,snv,complete_cases,mito:all_benign,other_coding,rnagenesis,0,3,false,,,,,,
@@ -295,6 +346,9 @@ mt_rna,snv,complete_cases,mito:all_benign,other_coding,evo2_1b_base,0,3,false,,,
 mt_rna,snv,complete_cases,mito:all_benign,other_coding,evo2_7b,0,3,false,,,,,,
 mt_rna,snv,complete_cases,mito:all_benign,other_coding,evo2_20b,0,3,false,,,,,,
 mt_rna,snv,complete_cases,mito:all_benign,other_coding,evo2_40b,0,3,false,,,,,,
+mt_rna,snv,complete_cases,mito:all_benign,other_coding,phylop100way,0,3,false,,,,,,
+mt_rna,snv,complete_cases,mito:all_benign,other_coding,phylop447way,0,3,false,,,,,,
+mt_rna,snv,complete_cases,mito:all_benign,other_coding,phylop470way,0,3,false,,,,,,
 mt_rna,snv,complete_cases,mito:all_benign,other_coding,baseline_frequency,0,3,false,,,,,,
 mt_rna,snv,model_rows,mito:all_benign,rRNA,rna_fm,2,36,false,0.05263157894736842,0.6111111111111112,0.09761904761904762,0.5612599206349206,0.84375,9
 mt_rna,snv,model_rows,mito:all_benign,rRNA,rinalmo,2,36,false,0.05263157894736842,0.19444444444444445,0.04849137931034483,0.15575396825396826,0.375,9
@@ -312,6 +366,9 @@ mt_rna,snv,model_rows,mito:all_benign,rRNA,evo2_1b_base,2,36,false,0.05263157894
 mt_rna,snv,model_rows,mito:all_benign,rRNA,evo2_7b,2,36,false,0.05263157894736842,0.3333333333333333,0.05808080808080808,0.31101190476190477,0.4375,9
 mt_rna,snv,model_rows,mito:all_benign,rRNA,evo2_20b,2,36,false,0.05263157894736842,0.9583333333333334,0.7,0.90625,0.9694940476190477,9
 mt_rna,snv,model_rows,mito:all_benign,rRNA,evo2_40b,2,36,false,0.05263157894736842,0.9583333333333334,0.7,0.90625,0.9694940476190477,9
+mt_rna,snv,model_rows,mito:all_benign,rRNA,phylop100way,2,36,false,0.05263157894736842,0.9027777777777778,0.30952380952380953,0.84375,0.9154265873015872,9
+mt_rna,snv,model_rows,mito:all_benign,rRNA,phylop447way,2,36,false,0.05263157894736842,0.4236111111111111,0.08881578947368421,0.41393849206349204,0.46875,9
+mt_rna,snv,model_rows,mito:all_benign,rRNA,phylop470way,2,36,false,0.05263157894736842,0.8194444444444444,0.14835164835164835,0.765625,0.8309771825396826,9
 mt_rna,snv,complete_cases,mito:all_benign,rRNA,rna_fm,2,36,false,0.05263157894736842,0.6111111111111112,0.09761904761904762,0.5612599206349206,0.84375,9
 mt_rna,snv,complete_cases,mito:all_benign,rRNA,rinalmo,2,36,false,0.05263157894736842,0.19444444444444445,0.04849137931034483,0.15575396825396826,0.375,9
 mt_rna,snv,complete_cases,mito:all_benign,rRNA,rnagenesis,2,36,false,0.05263157894736842,0.5277777777777778,0.1553030303030303,0.5270337301587302,0.53125,9
@@ -328,6 +385,9 @@ mt_rna,snv,complete_cases,mito:all_benign,rRNA,evo2_1b_base,2,36,false,0.0526315
 mt_rna,snv,complete_cases,mito:all_benign,rRNA,evo2_7b,2,36,false,0.05263157894736842,0.3333333333333333,0.05808080808080808,0.31101190476190477,0.4375,9
 mt_rna,snv,complete_cases,mito:all_benign,rRNA,evo2_20b,2,36,false,0.05263157894736842,0.9583333333333334,0.7,0.90625,0.9694940476190477,9
 mt_rna,snv,complete_cases,mito:all_benign,rRNA,evo2_40b,2,36,false,0.05263157894736842,0.9583333333333334,0.7,0.90625,0.9694940476190477,9
+mt_rna,snv,complete_cases,mito:all_benign,rRNA,phylop100way,2,36,false,0.05263157894736842,0.9027777777777778,0.30952380952380953,0.84375,0.9154265873015872,9
+mt_rna,snv,complete_cases,mito:all_benign,rRNA,phylop447way,2,36,false,0.05263157894736842,0.4236111111111111,0.08881578947368421,0.41393849206349204,0.46875,9
+mt_rna,snv,complete_cases,mito:all_benign,rRNA,phylop470way,2,36,false,0.05263157894736842,0.8194444444444444,0.14835164835164835,0.765625,0.8309771825396826,9
 mt_rna,snv,complete_cases,mito:all_benign,rRNA,baseline_frequency,2,36,false,0.05263157894736842,1.0,1.0,1.0,1.0,9
 mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,rna_fm,1,178,false,0.00558659217877095,0.7471910112359551,0.021739130434782608,0.7036056143924981,0.7753781512605042,6
 mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,rinalmo,1,178,false,0.00558659217877095,0.6460674157303371,0.015625,0.6253541808956972,0.7002507454594741,6
@@ -345,6 +405,9 @@ mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,evo2_1b_base,1,178,fals
 mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,evo2_7b,1,178,false,0.00558659217877095,0.7303370786516854,0.02040816326530612,0.6683722220382208,0.791952889301462,6
 mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,evo2_20b,1,178,false,0.00558659217877095,0.43820224719101125,0.009900990099009901,0.28478067660550455,0.5886459129106187,6
 mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,evo2_40b,1,178,false,0.00558659217877095,0.43820224719101125,0.009900990099009901,0.28478067660550455,0.5886459129106187,6
+mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,phylop100way,1,178,false,0.00558659217877095,0.7808988764044944,0.025,0.7631319444444444,0.8209223591585639,6
+mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,phylop447way,1,178,false,0.00558659217877095,0.8342696629213483,0.02564102564102564,0.7631408678528729,0.8967417701025364,6
+mt_rna,snv,model_rows,mito:all_benign,synonymous_variant,phylop470way,1,178,false,0.00558659217877095,0.48314606741573035,0.010638297872340425,0.4290956038135593,0.5388948145717098,6
 mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,rna_fm,1,178,false,0.00558659217877095,0.7471910112359551,0.021739130434782608,0.7036056143924981,0.7753781512605042,6
 mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,rinalmo,1,178,false,0.00558659217877095,0.6460674157303371,0.015625,0.6253541808956972,0.7002507454594741,6
 mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,rnagenesis,1,178,false,0.00558659217877095,0.6573033707865169,0.015873015873015872,0.6232288169464428,0.6826518026565465,6
@@ -361,6 +424,9 @@ mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,evo2_1b_base,1,178,
 mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,evo2_7b,1,178,false,0.00558659217877095,0.7303370786516854,0.02040816326530612,0.6683722220382208,0.791952889301462,6
 mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,evo2_20b,1,178,false,0.00558659217877095,0.43820224719101125,0.009900990099009901,0.28478067660550455,0.5886459129106187,6
 mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,evo2_40b,1,178,false,0.00558659217877095,0.43820224719101125,0.009900990099009901,0.28478067660550455,0.5886459129106187,6
+mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,phylop100way,1,178,false,0.00558659217877095,0.7808988764044944,0.025,0.7631319444444444,0.8209223591585639,6
+mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,phylop447way,1,178,false,0.00558659217877095,0.8342696629213483,0.02564102564102564,0.7631408678528729,0.8967417701025364,6
+mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,phylop470way,1,178,false,0.00558659217877095,0.48314606741573035,0.010638297872340425,0.4290956038135593,0.5388948145717098,6
 mt_rna,snv,complete_cases,mito:all_benign,synonymous_variant,baseline_frequency,1,178,false,0.00558659217877095,1.0,1.0,1.0,1.0,6
 mt_rna,snv,model_rows,mito:all_benign,tRNA,rna_fm,44,18,true,0.7096774193548387,0.7891414141414141,0.9113149536792967,0.6917216117216117,0.8992499999999999,0
 mt_rna,snv,model_rows,mito:all_benign,tRNA,rinalmo,44,18,true,0.7096774193548387,0.8194444444444444,0.9208500346178169,0.7034882478632478,0.9148166666666667,0
@@ -378,6 +444,9 @@ mt_rna,snv,model_rows,mito:all_benign,tRNA,evo2_1b_base,44,18,true,0.70967741935
 mt_rna,snv,model_rows,mito:all_benign,tRNA,evo2_7b,44,18,true,0.7096774193548387,0.678030303030303,0.840463180524939,0.5595673076923077,0.7691166666666666,0
 mt_rna,snv,model_rows,mito:all_benign,tRNA,evo2_20b,44,18,true,0.7096774193548387,0.7866161616161617,0.9190134934033268,0.6197375541125542,0.9064208333333333,0
 mt_rna,snv,model_rows,mito:all_benign,tRNA,evo2_40b,44,18,true,0.7096774193548387,0.7878787878787878,0.9196793533642369,0.612725468975469,0.9128685606060606,0
+mt_rna,snv,model_rows,mito:all_benign,tRNA,phylop100way,44,18,true,0.7096774193548387,0.922979797979798,0.9696472929648078,0.8614241527703066,0.9762310606060606,0
+mt_rna,snv,model_rows,mito:all_benign,tRNA,phylop447way,44,18,true,0.7096774193548387,0.6710858585858586,0.8054597734440241,0.42747557997557994,0.7999999999999998,0
+mt_rna,snv,model_rows,mito:all_benign,tRNA,phylop470way,44,18,true,0.7096774193548387,0.726010101010101,0.8231734845206726,0.5621547667757774,0.8131062297077922,0
 mt_rna,snv,complete_cases,mito:all_benign,tRNA,rna_fm,42,18,true,0.7,0.7817460317460317,0.9044522106020401,0.6770530913978495,0.8932264050901378,0
 mt_rna,snv,complete_cases,mito:all_benign,tRNA,rinalmo,42,18,true,0.7,0.8121693121693122,0.9137439116886473,0.689880811195446,0.9098860021208908,0
 mt_rna,snv,complete_cases,mito:all_benign,tRNA,rnagenesis,42,18,true,0.7,0.7671957671957672,0.8972616931478925,0.6101331360946746,0.8692787456445993,0
@@ -394,4 +463,7 @@ mt_rna,snv,complete_cases,mito:all_benign,tRNA,evo2_1b_base,42,18,true,0.7,0.739
 mt_rna,snv,complete_cases,mito:all_benign,tRNA,evo2_7b,42,18,true,0.7,0.671957671957672,0.8337254349097201,0.5485336538461538,0.7630461293743371,0
 mt_rna,snv,complete_cases,mito:all_benign,tRNA,evo2_20b,42,18,true,0.7,0.7764550264550265,0.9112018885728677,0.5997607376283847,0.8937504852484471,0
 mt_rna,snv,complete_cases,mito:all_benign,tRNA,evo2_40b,42,18,true,0.7,0.7777777777777778,0.9119393228261911,0.5924253034547152,0.9012533967391304,0
+mt_rna,snv,complete_cases,mito:all_benign,tRNA,phylop100way,42,18,true,0.7,0.9206349206349206,0.9676214427245059,0.8588933502395041,0.9746230158730159,0
+mt_rna,snv,complete_cases,mito:all_benign,tRNA,phylop447way,42,18,true,0.7,0.6706349206349206,0.7989135670278182,0.42905237699918675,0.7978205980066444,0
+mt_rna,snv,complete_cases,mito:all_benign,tRNA,phylop470way,42,18,true,0.7,0.7394179894179894,0.821819589319206,0.5771232906732118,0.8306081940406977,0
 mt_rna,snv,complete_cases,mito:all_benign,tRNA,baseline_frequency,42,18,true,0.7,1.0,1.0,1.0,1.0,0
