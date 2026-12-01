@@ -30,6 +30,7 @@ Replace `<env>` with a model environment from [pixi.toml][2]:
 | --- | --- |
 | `default` | RNA-2Di and mutation count |
 | `aido-rna` | AIDO.RNA |
+| `eva` | EVA |
 | `evmutation` | EVmutation |
 | `evo` | Evo 1 / 1.5 |
 | `evo2` | Evo 2 |
@@ -68,6 +69,7 @@ license.
 
 GenSLM reports mean next-codon log likelihood, excluding padding. Masked models
 compute all four [fill strategies][4], with `wt-fill` used for the leaderboard.
+EVA follows its authors' protocol, one sequence per forward pass ([details][5]).
 
 ## Quality checks
 
@@ -79,7 +81,7 @@ pixi run --locked -e default check-published
 
 The fast tests use real assay fixtures and need no checkpoints. The full check
 rebuilds both tables and scores 128 variants from each of the 29 ncRNA assays
-with all 21 checkpoints. Score ranks must have Spearman correlation of at least
+with all 26 checkpoints. Score ranks must have Spearman correlation of at least
 0.95 with the stored predictions. Install environments and weights first.
 The full run has a one-hour limit and needs two 80 GB GPUs for Evo2 40B.
 
@@ -94,3 +96,4 @@ and requires 80% coverage.
 [2]: pixi.toml
 [3]: https://g-e71d1.fd635.8443.data.globus.org/models/2.5B/patric_2.5b_epoch00_val_los_0.29_bias_removed.pt
 [4]: baselines/masked_lm/README.md
+[5]: baselines/EVA/README.md

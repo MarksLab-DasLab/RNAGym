@@ -26,6 +26,11 @@ CHECKPOINT_MODELS = (
     "aido_rna_300m",
     "aido_rna_650m",
     "structrfm",
+    "eva_21m",
+    "eva_145m",
+    "eva_437m",
+    "eva_1.4b_glm",
+    "eva_1.4b_clm",
 )
 # Reference baselines rather than pretrained models, set in italics on the leaderboard
 BASELINE_MODELS = ("EVmutation", "RNA-2Di", "mutation_count")
@@ -38,6 +43,7 @@ ASSAY_GROUPS = {
 }
 
 CHECKPOINT_REVISIONS = {
+    "GENTEL-Lab/EVA": "514db6705637c1ec963b728768fc9b34728699ee",
     "InstaDeepAI/NTv3_8M_pre": "c57a813117f0f90142098f81cc912b3357c9ecd1",
     "InstaDeepAI/NTv3_100M_pre": "5c685dca15891f5c5b80e0c930e23b87a217e441",
     "InstaDeepAI/NTv3_650M_pre": "5e6050bed864a5a8fb32481096bf555495316b31",
@@ -63,6 +69,11 @@ SCORE_COLS: dict[str, str | dict[str, str]] = {
     "evo2_1b_base": "evo2_1b_base_score",
     "evo2_20b": "evo2_20b_score",
     "evo2_40b": "evo2_40b_score",
+    "eva_21m": "eva_21m_score",
+    "eva_145m": "eva_145m_score",
+    "eva_437m": "eva_437m_score",
+    "eva_1.4b_glm": "eva_1.4b_glm_score",
+    "eva_1.4b_clm": "eva_1.4b_clm_score",
     "GenSLM": "logit_scores",
     "RNAErnie": "Mutation_Scores",
     "EVmutation": "prediction_epistatic",

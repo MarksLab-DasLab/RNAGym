@@ -30,12 +30,17 @@ pretraining. Higher is better.
 | 16 | AIDO.RNA (300M) | -0.02 | 0.45 | 0.04 | 0.15 |
 | 17 | Evo 1.5 | 0.06 | 0.39 | 0.00 | 0.15 |
 | 18 | Nucleotide Transformer v3 (650M) | -0.02 | 0.36 | 0.04 | 0.13 |
-| 19 | Nucleotide Transformer v3 (8M) | -0.01 | 0.27 | 0.10 | 0.12 |
-| 20 | Nucleotide Transformer v3 (100M) | -0.01 | 0.25 | 0.10 | 0.11 |
-| 21 | AIDO.RNA (1M) | 0.01 | 0.24 | 0.06 | 0.11 |
-| 22 | Orthrus | -0.04 | 0.08 | 0.16 | 0.06 |
-| 23 | Evo 1 | -0.01 | 0.13 | 0.03 | 0.05 |
-| 24 | GenSLM (2.5B) | -0.02 | 0.09 | 0.06 | 0.04 |
+| 19 | EVA (1.4B GLM) | -0.06 | 0.31 | 0.13 | 0.13 |
+| 20 | EVA (1.4B CLM) | -0.05 | 0.32 | 0.10 | 0.12 |
+| 21 | Nucleotide Transformer v3 (8M) | -0.01 | 0.27 | 0.10 | 0.12 |
+| 22 | Nucleotide Transformer v3 (100M) | -0.01 | 0.25 | 0.10 | 0.11 |
+| 23 | AIDO.RNA (1M) | 0.01 | 0.24 | 0.06 | 0.11 |
+| 24 | Orthrus | -0.04 | 0.08 | 0.16 | 0.06 |
+| 25 | EVA (437M) | -0.05 | 0.09 | 0.13 | 0.06 |
+| 26 | Evo 1 | -0.01 | 0.13 | 0.03 | 0.05 |
+| 27 | EVA (21M) | -0.02 | 0.06 | 0.12 | 0.05 |
+| 28 | EVA (145M) | -0.03 | 0.04 | 0.13 | 0.05 |
+| 29 | GenSLM (2.5B) | -0.02 | 0.09 | 0.06 | 0.04 |
 
 Assays of the same RNA molecule are averaged before their category (Domingo_2018_tRNA with Li_2016_tRNA, Zhang_2024_line1_mini_ribozyme with Zhang_2024_line1_full_ribozyme), as ProteinGym averages the assays of one protein.
 
@@ -66,11 +71,16 @@ Ribozyme, by mutation count (molecules):
 | AIDO.RNA (300M) | -0.03 | -0.05 | -0.06 | -0.07 | 0.05 | 0.07 | 0.11 | 0.13 | 0.09 |
 | Evo 1.5 | -0.02 | -0.02 | 0.04 | 0.03 | 0.02 | 0.06 | 0.08 | 0.05 | 0.06 |
 | Nucleotide Transformer v3 (650M) | -0.04 | -0.06 | -0.03 | -0.05 | 0.02 | 0.05 | 0.08 | 0.09 | -0.02 |
+| EVA (1.4B GLM) | -0.05 | -0.12 | -0.11 | -0.08 | -0.01 | -0.01 | 0.00 | -0.02 | 0.05 |
+| EVA (1.4B CLM) | -0.06 | -0.10 | -0.09 | -0.08 | -0.01 | 0.02 | 0.03 | 0.00 | 0.05 |
 | Nucleotide Transformer v3 (8M) | -0.01 | -0.05 | -0.05 | -0.02 | 0.02 | 0.03 | 0.08 | 0.06 | 0.04 |
 | Nucleotide Transformer v3 (100M) | -0.01 | -0.06 | -0.08 | -0.07 | 0.01 | 0.02 | 0.04 | 0.07 | 0.06 |
 | AIDO.RNA (1M) | 0.01 | -0.01 | -0.06 | -0.07 | 0.02 | 0.04 | 0.08 | 0.11 | 0.05 |
 | Orthrus | -0.01 | -0.02 | -0.03 | -0.04 | -0.01 | 0.00 | -0.01 | -0.04 | -0.01 |
+| EVA (437M) | -0.05 | -0.09 | -0.08 | -0.07 | -0.03 | 0.01 | 0.03 | -0.01 | 0.08 |
 | Evo 1 | -0.01 | -0.06 | -0.04 | -0.05 | 0.01 | 0.00 | 0.03 | -0.02 | 0.04 |
+| EVA (21M) | -0.02 | -0.10 | -0.04 | 0.00 | 0.00 | 0.02 | 0.03 | -0.01 | 0.05 |
+| EVA (145M) | -0.03 | -0.08 | -0.08 | -0.05 | 0.00 | 0.01 | 0.01 | -0.02 | 0.05 |
 | GenSLM (2.5B) | -0.04 | -0.04 | -0.03 | -0.05 | -0.02 | -0.01 | -0.01 | -0.02 | 0.08 |
 
 tRNA, by mutation count (molecules):
@@ -94,11 +104,16 @@ tRNA, by mutation count (molecules):
 | AIDO.RNA (300M) | 0.54 | 0.36 | 0.14 | 0.05 | 0.05 | 0.07 | 0.05 | 0.04 | 0.12 |
 | Evo 1.5 | 0.37 | 0.37 | 0.18 | 0.11 | 0.09 | 0.09 | 0.01 | 0.11 | 0.15 |
 | Nucleotide Transformer v3 (650M) | 0.47 | 0.35 | 0.18 | 0.08 | 0.07 | 0.06 | 0.03 | -0.02 | 0.04 |
+| EVA (1.4B GLM) | 0.40 | 0.33 | 0.16 | 0.09 | 0.07 | 0.05 | 0.00 | 0.09 | -0.03 |
+| EVA (1.4B CLM) | 0.43 | 0.32 | 0.15 | 0.07 | 0.06 | 0.06 | 0.02 | 0.15 | -0.01 |
 | Nucleotide Transformer v3 (8M) | 0.30 | 0.22 | 0.12 | 0.07 | 0.08 | 0.06 | 0.01 | 0.07 | 0.15 |
 | Nucleotide Transformer v3 (100M) | 0.31 | 0.26 | 0.13 | 0.08 | 0.09 | 0.07 | 0.02 | 0.11 | 0.26 |
 | AIDO.RNA (1M) | 0.30 | 0.27 | 0.14 | 0.09 | 0.10 | 0.08 | 0.03 | 0.10 | 0.12 |
 | Orthrus | 0.11 | 0.08 | 0.05 | 0.04 | 0.02 | 0.01 | 0.07 | 0.08 | 0.25 |
+| EVA (437M) | 0.15 | 0.07 | 0.06 | 0.02 | 0.00 | -0.01 | 0.05 | 0.05 | 0.04 |
 | Evo 1 | 0.20 | 0.07 | -0.01 | -0.05 | -0.04 | -0.02 | -0.01 | -0.01 | 0.10 |
+| EVA (21M) | 0.04 | 0.04 | 0.06 | 0.04 | 0.03 | 0.00 | 0.08 | 0.05 | -0.03 |
+| EVA (145M) | 0.01 | 0.05 | 0.06 | 0.03 | 0.03 | -0.01 | 0.04 | 0.11 | -0.09 |
 | GenSLM (2.5B) | -0.07 | 0.07 | 0.08 | 0.08 | 0.10 | 0.10 | 0.06 | 0.07 | 0.06 |
 
 Aptamer, by mutation count (molecules):
@@ -122,11 +137,16 @@ Aptamer, by mutation count (molecules):
 | AIDO.RNA (300M) | 0.05 | -0.06 |
 | Evo 1.5 | -0.01 | -0.05 |
 | Nucleotide Transformer v3 (650M) | 0.05 | -0.03 |
+| EVA (1.4B GLM) | 0.14 | 0.04 |
+| EVA (1.4B CLM) | 0.05 | 0.01 |
 | Nucleotide Transformer v3 (8M) | 0.04 | 0.03 |
 | Nucleotide Transformer v3 (100M) | 0.10 | -0.01 |
 | AIDO.RNA (1M) | 0.07 | -0.06 |
 | Orthrus | 0.13 | 0.09 |
+| EVA (437M) | 0.12 | 0.04 |
 | Evo 1 | 0.00 | -0.02 |
+| EVA (21M) | 0.11 | 0.02 |
+| EVA (145M) | 0.14 | 0.05 |
 | GenSLM (2.5B) | 0.10 | 0.01 |
 <!-- END GENERATED TABLES -->
 
@@ -145,7 +165,9 @@ scores the change in statistical energy of a pairwise model fitted to each
 assay's Riboseek MSA. RNA-2Di sums, over the dinucleotides a variant changes,
 the [substitution log odds][7] of Riboseek's dinucleotide matrix file relative to
 the wild type's own score. Mutation count is the
-negative number of substitutions.
+negative number of substitutions. EVA's five checkpoints sum the next-nucleotide
+log likelihood of the unconditioned sequence in BF16, one sequence per forward pass
+([details][9]).
 
 ## Reproduce
 
@@ -168,3 +190,4 @@ pixi run --locked -e default check-published
 [6]: leaderboard_evmutation.csv
 [7]: https://github.com/steineggerlab/riboseek/blob/ef28e4bd0d023f683d9ba40a871a99baecb2bfcf/data/dinuc.out
 [8]: leaderboard_by_mutation_count.csv
+[9]: ../../rnagym/fitness/baselines/EVA/README.md
