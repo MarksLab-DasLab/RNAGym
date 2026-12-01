@@ -1,4 +1,5 @@
-"""Checkpoints scored on the clinical benchmark, with their context caps.
+"""Checkpoints scored on the clinical benchmark, with their context caps, and
+the PhyloP conservation tracks evaluated next to them.
 
 ``cap`` is the context in nucleotides: each model's own position limit after
 special tokens, or the benchmark ceiling of 10,101 (the pre-mRNA window) for
@@ -99,3 +100,44 @@ EVO2: dict[str, tuple[int, int]] = {
 
 # Every scored checkpoint, in the order of the published evaluation
 MODELS = (*MASKED, *EVO2)
+
+_UCSC = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38"
+# PhyloP tracks of UCSC's hg38 browser, the four the Evo 2 paper compared against.
+# key: (URL, md5, chromosomes the track lacks). UCSC's 241-way md5sum.txt lists the
+# file as hg38.cactus241way.phyloP.bw. Its 470-way md5sum.txt predates the track's
+# regeneration in 2023, so that md5 is of the current file, the same in two
+# independent downloads.
+PHYLOP: dict[str, tuple[str, str, frozenset[str]]] = {
+    "phylop100way": (
+        f"{_UCSC}/phyloP100way/hg38.phyloP100way.bw",
+        "43858006bdf98145b6fd239490bd0478",
+        frozenset(),
+    ),
+    "phylop241way": (
+        f"{_UCSC}/cactus241way/cactus241way.phyloP.bw",
+        "fffa7057e9afa1e177090108775d6418",
+        frozenset({"chrM"}),
+    ),
+    "phylop447way": (
+        f"{_UCSC}/phyloP447way/hg38.phyloP447way.bw",
+        "b2d78ac39dab04dd5e89460eb1cfa63b",
+        frozenset(),
+    ),
+    "phylop470way": (
+        f"{_UCSC}/phyloP470way/hg38.phyloP470way.bw",
+        "fd253ce6e2788d701ebe95bec2022594",
+        frozenset(),
+    ),
+}
+
+# Everything evaluated and ranked: the models, then the PhyloP tracks
+PREDICTORS = (*MODELS, *PHYLOP)
+
+
+def predictors_for(name: str) -> list[str]:
+    """Return the predictors of one staged file: a track without chrM skips mito files."""
+    return [
+        p
+        for p in PREDICTORS
+        if not (name.startswith("mt_") and "chrM" in PHYLOP.get(p, ("", "", ()))[2])
+    ]

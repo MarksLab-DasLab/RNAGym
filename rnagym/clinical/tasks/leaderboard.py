@@ -7,7 +7,8 @@ weighs the same. MITOMAP is read on the processed RNA: the mito score is the
 plain mean of the tRNA AUROC, on the tRNA with its CCA tail, and the mRNA
 missense AUROC. Every model is compared on the rows all models scored. Every
 aggregate uses the evaluation's full-precision values; tables are rounded to
-12 digits only when written.
+12 digits only when written. The PhyloP tracks are ranked with the models; a
+track without chrM (241-way) has no mito score.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from pathlib import Path
 
 import polars as pl
 
-from rnagym.clinical.models import MODELS
+from rnagym.clinical.models import PHYLOP, PREDICTORS, predictors_for
 from rnagym.config import ConfigClinical
 from rnagym.fitness.tasks.leaderboard import MODEL_LABELS
 
@@ -55,13 +56,31 @@ STRATUM_LABELS = {
 MITO_VIEW = "mt_rna"
 # Fitness label keys of models named differently there
 FITNESS_KEYS = {"rna_fm": "RNA-FM", "evo2_7b": "evo2"}
+# Predictors without a fitness label
+LABELS = {
+    track: f"PhyloP ({track.removeprefix('phylop')[:-3]}-way)" for track in PHYLOP
+}
 FLOATS = ("auroc", "auroc_ci_low", "auroc_ci_high")
+STRATA_SCHEMA = {
+    "unit": pl.String,
+    "stratum": pl.String,
+    "n_pathogenic": pl.Int64,
+    "n_benign": pl.Int64,
+    "reportable": pl.Boolean,
+}
 CLASS_COLUMNS = ("n_pathogenic", "n_benign", *FLOATS)
 
 
 def label(model: str) -> str:
     """Return a model's display name, as on the fitness leaderboard."""
+    if model in LABELS:
+        return LABELS[model]
     return MODEL_LABELS[FITNESS_KEYS.get(model, model)]
+
+
+def with_mito(models: Sequence[str]) -> list[str]:
+    """Return the models evaluated on the mito files."""
+    return [m for m in models if m in predictors_for(MITO_VIEW)]
 
 
 def read_groups(evaluation: Path, name: str, models: Sequence[str]) -> pl.DataFrame:
@@ -159,6 +178,7 @@ def mito(
     evaluation: Path, models: Sequence[str]
 ) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     """Return the mito classes, the mito macro and the RNA view's stratum counts."""
+    models = with_mito(models)
     parts = []
     for cls, (name, _) in MITO_CLASSES.items():
         kept = mito_rows(read_groups(evaluation, name, models)).filter(
@@ -216,17 +236,25 @@ def mito(
 
 
 def scores(units: pl.DataFrame, models: Sequence[str]) -> pl.DataFrame:
-    """Return one row per model: the ClinVar and mito scores and the unit macros."""
+    """Return one row per model: the ClinVar and mito scores and the unit macros.
+
+    A model without mito evaluation (``with_mito``) has no mito score.
+    """
     wide = units.pivot(on="unit", index="model", values="macro")
-    names = [*NUCLEAR, MITO]
+    if MITO not in wide.columns:
+        wide = wide.with_columns(pl.lit(None, pl.Float64).alias(MITO))
+    mito_models = with_mito(models)
     if (
-        wide.height != len(models)
-        or wide.select(names).null_count().sum_horizontal().item()
+        sorted(wide["model"]) != sorted(models)
+        or wide.select(*NUCLEAR).null_count().sum_horizontal().item()
+        or wide.filter(pl.col("model").is_in(mito_models))[MITO].null_count()
+        or wide.filter(~pl.col("model").is_in(mito_models))[MITO].null_count()
+        != len(models) - len(mito_models)
     ):
         raise ValueError("a unit macro is missing")
     return wide.select(
         "model",
-        pl.mean_horizontal(list(NUCLEAR)).alias("clinvar"),
+        pl.mean_horizontal(list(NUCLEAR), ignore_nulls=False).alias("clinvar"),
         MITO,
         *NUCLEAR,
     ).sort("clinvar", "model", descending=[True, False])
@@ -260,6 +288,26 @@ def render(
         values = [number(row[u]) for u in ("clinvar", *NUCLEAR)]
         lines.append(f"| {rank} | {label(row['model'])} | " + " | ".join(values) + " |")
     clinvar = "\n".join(lines)
+    clinvar_section = (
+        "### ClinVar\n\n"
+        + "Macro AUROC within consequence classes, then the mean of the four units. "
+        + "[95% intervals][1], [every class][2].\n\n"
+        + clinvar
+        + "\n\n### Mitochondrial (MITOMAP)\n\n"
+    )
+    absent = [label(m) for m in board.filter(pl.col(MITO).is_null())["model"]]
+    one = len(absent) == 1
+    without = (
+        f" {' and '.join(absent)} {'has' if one else 'have'} no mito score: "
+        f"{'its track has' if one else 'their tracks have'} no mitochondrial genome."
+        if absent
+        else ""
+    )
+    order = board.filter(pl.col(MITO).is_not_null()).sort(
+        MITO, "model", descending=[True, False]
+    )
+    if order.is_empty():  # no selected model is evaluated on the mito files
+        return clinvar_section + without.strip()
 
     counts = {
         c: (p, b)
@@ -282,7 +330,6 @@ def render(
         "| Rank | Model | Mito | " + " | ".join(headers) + " |",
         "|---:|:--|--:|" + "--:|" * len(MITO_CLASSES),
     ]
-    order = board.sort(MITO, "model", descending=[True, False])
     for rank, row in enumerate(order.iter_rows(named=True), 1):
         values = [number(row[MITO])] + [
             number(auroc[row["model"], c]) for c in MITO_CLASSES
@@ -296,14 +343,10 @@ def render(
         for s, p, b in below.select("stratum", "n_pathogenic", "n_benign").iter_rows()
     )
     return (
-        "### ClinVar\n\n"
-        + "Macro AUROC within consequence classes, then the mean of the four units. "
-        + "[95% intervals][1], [every class][2].\n\n"
-        + clinvar
-        + "\n\n### Mitochondrial (MITOMAP)\n\n"
+        clinvar_section
         + "Mean of the tRNA and mRNA missense AUROC, on the processed RNA. "
         + "Strata with fewer than 10 pathogenic or 10 benign variants are left out "
-        + f"of the mito score: {notes}.\n\n"
+        + f"of the mito score: {notes}.{without}\n\n"
         + mito_table
     )
 
@@ -311,7 +354,11 @@ def render(
 def write_tables(evaluation: Path, output: Path, models: Sequence[str]) -> None:
     """Write the leaderboard CSVs and the README tables."""
     nuclear_classes, nuclear_units = nuclear(evaluation, models)
-    mito_classes, mito_units, strata = mito(evaluation, models)
+    if with_mito(models):
+        mito_classes, mito_units, strata = mito(evaluation, models)
+    else:  # only tracks without chrM: no mito evaluation to read
+        mito_classes, mito_units = nuclear_classes.clear(), nuclear_units.clear()
+        strata = pl.DataFrame(schema=STRATA_SCHEMA)
     classes = pl.concat([nuclear_classes, mito_classes]).sort("unit", "class", "model")
     units = pl.concat([nuclear_units, mito_units]).sort("unit", "model")
     board = scores(units, models)
@@ -338,7 +385,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--input", type=Path, default=ConfigClinical.EVALUATION_DIR)
     parser.add_argument("--output", type=Path, default=ConfigClinical.LEADERBOARD_DIR)
-    parser.add_argument("--models", nargs="+", default=list(MODELS))
+    parser.add_argument("--models", nargs="+", default=list(PREDICTORS))
     return parser.parse_args(argv)
 
 

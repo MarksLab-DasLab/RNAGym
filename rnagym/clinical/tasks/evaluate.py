@@ -19,6 +19,11 @@ with the same draws for every model so that differences are paired.
 Baselines. Nuclear: the out-of-fold pathogenic rate of the row's transcript
 consequence (five gene-grouped folds, Laplace smoothing). Mito: the frequency
 used by the benign rule, negated, on the rows where it is known.
+
+Predictors. Without ``--models``, each file is evaluated with the models and the
+PhyloP tracks that score it (``models.predictors_for``: the 241-way track has no
+chrM, so not the mito files). PhyloP scores every row, so it does not change the
+rows the models are compared on.
 """
 
 from __future__ import annotations
@@ -36,7 +41,7 @@ import numpy.typing as npt
 import polars as pl
 from sklearn.metrics import average_precision_score
 
-from rnagym.clinical.models import MODELS
+from rnagym.clinical.models import predictors_for
 from rnagym.clinical.tasks.prepare import MITO, NUCLEAR
 from rnagym.config import ConfigClinical
 
@@ -416,11 +421,14 @@ def headline_records(
     return records
 
 
-def write_settings(out: Path, name: str, args: argparse.Namespace) -> None:
+def write_settings(
+    out: Path, name: str, args: argparse.Namespace, models: Sequence[str]
+) -> None:
     """Write one file's settings, with the evaluator's sha256, to <name>.settings.json."""
     settings = {
         **vars(args),
         "names": [name],
+        "models": list(models),
         "min_each": MIN_EACH,
         "evaluator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     }
@@ -439,7 +447,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="merged/<name>/<model>.parquet",
     )
     parser.add_argument("--names", nargs="+", default=[*NUCLEAR, *MITO])
-    parser.add_argument("--models", nargs="+", default=list(MODELS))
+    parser.add_argument(
+        "--models",
+        nargs="+",
+        help="The same predictors for every file; default: each file's own",
+    )
     parser.add_argument("--out", type=Path, default=ConfigClinical.EVALUATION_DIR)
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=20261008)
@@ -451,13 +463,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     for name in args.names:
+        models = args.models or predictors_for(name)
         table, headline = evaluate(
-            name, args.staged, args.merged, args.models, args.bootstrap, args.seed
+            name, args.staged, args.merged, models, args.bootstrap, args.seed
         )
         table.write_csv(args.out / f"{name}.groups.csv")
         if headline is not None:
             headline.write_csv(args.out / f"{name}.headline.csv")
-        write_settings(args.out, name, args)
+        write_settings(args.out, name, args, models)
         print(name, len(table), flush=True)
 
 

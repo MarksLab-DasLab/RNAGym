@@ -46,6 +46,7 @@ MODEL_LABELS = {
     "RNAErnie": "RNA-ERNIE",
     "RNA-FM": "RNA-FM",
     "rnagenesis": "RNAGenesis",
+    "structrfm": "structRFM",
 }
 
 

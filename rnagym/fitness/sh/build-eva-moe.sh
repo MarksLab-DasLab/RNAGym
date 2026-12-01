@@ -21,11 +21,14 @@ assert version("megablocks") == "0.7.0"
 EOF
 }
 
+exec 9>"$CONDA_PREFIX/.eva-moe.lock"
+flock 9
+
 if installed; then
 	exit 0
 fi
 
-export CUDA_HOME=${CUDA_HOME:-$CONDA_PREFIX}
+export CUDA_HOME=$CONDA_PREFIX
 export MAX_JOBS=${MAX_JOBS:-4}
 python -m pip install --no-build-isolation --no-deps --no-cache-dir "${packages[@]}"
 installed
