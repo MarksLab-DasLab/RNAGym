@@ -18,6 +18,7 @@
 RNAGym is under active development.  Please refer to our [releases](https://github.com/MarksLab-DasLab/RNAGym/releases) page to track the latest updates and stable releases.
 
 > **Update (v0.1.1):** We updated the [leaderboard](leaderboard/fitness/).  Our [website][rnagym] will be updated shortly.
+> **Please check v0.2 branch for latest results!**
 
 ## Baselines
 
