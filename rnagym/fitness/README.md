@@ -28,7 +28,7 @@ Replace `<env>` with a model environment from [pixi.toml][2]:
 
 | Environment | Model |
 | --- | --- |
-| `default` | RNA-2Di and mutation count |
+| `default` | Dinucleotide substitution matrix (RNA-2Di) and mutation count |
 | `aido-rna` | AIDO.RNA |
 | `eva` | EVA |
 | `evmutation` | EVmutation |
@@ -42,8 +42,10 @@ Replace `<env>` with a model environment from [pixi.toml][2]:
 | `rnagenesis` | RNAGenesis |
 | `rinalmo` | RiNALMo |
 | `structrfm` | structRFM |
+| `vienna` | 2D ensemble KLD (ViennaRNA) |
 
-`predict` defaults to all assays. To select reference-sheet rows, append an
+`predict` defaults to all assays (`vienna` defaults to the 29 ncRNA assays). To
+select reference-sheet rows, append an
 index or range, for example `predict 12` or `predict 0-8,12`. Slurm array jobs
 use `SLURM_ARRAY_TASK_ID` unless a selection is passed explicitly.
 

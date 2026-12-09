@@ -155,6 +155,9 @@ MODEL_FAMILIES = {
     "structrfm": ModelFamily(
         "baselines/structRFM/score_structrfm.sh", (("structrfm", None),)
     ),
+    "vienna": ModelFamily(
+        "baselines/ViennaRNA/run.sh", (), native_test="test_vienna_scoring"
+    ),
 }
 
 
@@ -357,6 +360,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         if args.environment:
             family = MODEL_FAMILIES[args.environment]
             if family.native_test:
+                if os.environ.get("PIXI_ENVIRONMENT_NAME") != args.environment:
+                    raise RuntimeError(
+                        f"Run check-published {args.environment} in the "
+                        f"{args.environment!r} Pixi environment"
+                    )
                 run_command(
                     f"{shlex.quote(sys.executable)} -m pytest -q tests/test_fitness.py::{family.native_test}",
                     ConfigFitness.REPO_DIR,
@@ -598,6 +606,12 @@ def runtime_versions() -> dict[str, str]:
                 torch.cuda.get_device_name(index)
                 for index in range(torch.cuda.device_count())
             )
+    try:
+        import RNA
+
+        versions["ViennaRNA"] = str(RNA.__version__)
+    except ImportError:
+        pass
     return versions
 
 

@@ -1,7 +1,10 @@
 """Reproduce fitness evaluation and model scoring on real assay variants."""
 
+import math
 import os
 import shlex
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -389,3 +392,189 @@ def test_substitution_scoring(fitness_data) -> None:
                     (pl.col("model") == model) & (pl.col("DMS_ID") == name)
                 )["score"],
             )
+
+
+def test_check_published_rejects_wrong_native_env(tmp_path, monkeypatch) -> None:
+    """Native model checks fail instead of passing via pytest skip in another env."""
+    from rnagym.fitness.tasks import check_published
+
+    monkeypatch.setenv("PIXI_ENVIRONMENT_NAME", "default")
+    report = tmp_path / "report.json"
+    with pytest.raises(RuntimeError, match="Pixi environment"):
+        check_published.main(["vienna", "--report", str(report)])
+
+
+def test_vienna_scoring(fitness_data, monkeypatch) -> None:
+    """Reproduce all fixture ViennaRNA scores without MSAs and verify edge cases."""
+    if MODEL != "vienna":
+        pytest.skip("Run through the ViennaRNA environment")
+    import RNA
+
+    from rnagym.fitness.baselines.ViennaRNA import compute_fitness as scorer
+
+    assert not ConfigFitness.MSA_DIR.exists()
+    folder, column = resolve_source(SCORE_COLS, "ViennaRNA")
+    shutil.rmtree(ConfigFitness.PREDICTION_DIR / folder)
+
+    scorer.main(["--cpu", "2"])
+
+    released = pl.read_parquet(FIXTURE_DIR / "predictions.parquet")
+    reference = pl.read_csv(ConfigFitness.REFERENCE_FILE)
+    for name in reference["DMS_ID"]:
+        assay = pl.read_csv(ConfigFitness.ASSAY_DIR / f"{name}.csv")
+        result = pl.read_csv(ConfigFitness.PREDICTION_DIR / folder / f"{name}.csv")
+        assert_frame_equal(result.select(assay.columns), assay)
+        np.testing.assert_array_equal(
+            result.drop_nulls("mutant")[column],
+            released.filter(
+                (pl.col("model") == "ViennaRNA") & (pl.col("DMS_ID") == name)
+            )["score"],
+        )
+
+    # Wild-type row in Andreasson scores positive zero
+    andreasson = pl.read_csv(
+        ConfigFitness.PREDICTION_DIR / folder / "Andreasson_2020_ribozyme.csv"
+    )
+    wt_score = float(andreasson.filter(pl.col("mutant").is_null())[column][0])
+    assert wt_score == 0.0 and math.copysign(1.0, wt_score) > 0.0
+
+    # Compare Domingo scores against native RNA.pr_energy on the sampled ensemble
+    domingo = "Domingo_2018_tRNA"
+    domingo_wt = (
+        reference.filter(pl.col("DMS_ID") == domingo)["RAW_CONSTRUCT_SEQ"][0]
+        .upper()
+        .replace("T", "U")
+    )
+    domingo_assay = pl.read_csv(ConfigFitness.ASSAY_DIR / f"{domingo}.csv")
+    RNA.init_rand(1)
+    wt_fc = RNA.fold_compound(domingo_wt, RNA.md(uniq_ML=1))
+    wt_fc.pf()
+    samples = wt_fc.pbacktrack(scorer.N_SAMPLES)
+    wt_pr = wt_fc.pr_energy(
+        sum(wt_fc.eval_structure(s) for s in samples) / len(samples)
+    )
+    expected = []
+    for seq in domingo_assay["sequence"]:
+        rna_seq = seq.upper().replace("T", "U")
+        fc = RNA.fold_compound(rna_seq)
+        fc.pf()
+        mean_e = sum(
+            fc.eval_structure(scorer._open_mismatches(rna_seq, s, scorer._pairs(s)))
+            for s in samples
+        ) / len(samples)
+        expected.append(min(0.0, float(np.log(fc.pr_energy(mean_e) / wt_pr))))
+    scored_domingo = pl.read_csv(
+        ConfigFitness.PREDICTION_DIR / folder / f"{domingo}.csv"
+    )
+    np.testing.assert_allclose(scored_domingo[column], expected, rtol=0, atol=1e-5)
+
+    # Exercise the launcher end-to-end without an MSA directory
+    launcher_data = fitness_data / "launcher_data"
+    launcher_fitness = launcher_data / "fitness"
+    (launcher_fitness / "assays").mkdir(parents=True)
+    shutil.copyfile(
+        ConfigFitness.REFERENCE_FILE, launcher_fitness / "reference_sheet_final.csv"
+    )
+    shutil.copyfile(
+        ConfigFitness.ASSAY_DIR / "Andreasson_2020_ribozyme.csv",
+        launcher_fitness / "assays" / "Andreasson_2020_ribozyme.csv",
+    )
+    env = os.environ | {
+        "RNAGYM_DATA_DIR": str(launcher_data),
+        "SLURM_CPUS_PER_TASK": "1",
+    }
+    subprocess.run(
+        ["bash", str(ConfigFitness.DIR / "baselines/ViennaRNA/run.sh"), "0"],
+        check=True,
+        env=env,
+    )
+    launcher_out = pl.read_csv(
+        launcher_fitness / "model_predictions" / folder / "Andreasson_2020_ribozyme.csv"
+    )
+    assert_frame_equal(launcher_out, andreasson)
+
+    # Default --rows all skips coding assays; explicit --rows scores them
+    synth = fitness_data / "synth"
+    synth_assays = synth / "assays"
+    synth_preds = synth / "predictions"
+    synth_assays.mkdir(parents=True)
+    toy_wt = "AGGCGAUAAGCUCGCCUA"
+    toy_mut = "AGACGAUAAGCUCGCCUA"
+    pl.DataFrame(
+        {
+            "DMS_ID": ["toy_ncrna", "toy_coding"],
+            "RNA_TYPE": ["Ribozyme", "mRNA-coding"],
+            "RAW_CONSTRUCT_SEQ": [toy_wt, toy_wt],
+        }
+    ).write_csv(synth / "ref.csv")
+    for assay_name in ("toy_ncrna", "toy_coding"):
+        pl.DataFrame(
+            {
+                "mutant": ["G3A"],
+                "sequence": [toy_mut],
+                "DMS_score": [-1.0],
+            }
+        ).write_csv(synth_assays / f"{assay_name}.csv")
+    with monkeypatch.context() as scoped:
+        scoped.setattr(ConfigFitness, "REFERENCE_FILE", synth / "ref.csv")
+        scoped.setattr(ConfigFitness, "ASSAY_DIR", synth_assays)
+        scoped.setattr(ConfigFitness, "PREDICTION_DIR", synth_preds)
+        scorer.main(["--cpu", "1"])
+        assert (synth_preds / folder / "toy_ncrna.csv").is_file()
+        assert not (synth_preds / folder / "toy_coding.csv").exists()
+        scorer.main(["--rows", "1", "--cpu", "1"])
+        assert (synth_preds / folder / "toy_coding.csv").is_file()
+
+    # Lowercase DNA inputs match uppercase RNA inputs
+    np.testing.assert_array_equal(
+        scorer.score_rna(
+            toy_wt.lower().replace("u", "t"), [toy_mut.lower().replace("u", "t")], cpu=1
+        ),
+        scorer.score_rna(toy_wt, [toy_mut], cpu=1),
+    )
+
+    # Partition-function overflow rescales cleanly instead of clipping sentinel to 0.0
+    gc_wt = "GC" * 200
+    gc_mut = gc_wt[:100] + "A" + gc_wt[101:]
+    raw_fc = RNA.fold_compound(gc_wt, RNA.md(compute_bpp=0))
+    assert raw_fc.pf()[1] == scorer.VIENNA_INF
+    assert scorer._pf_energy(raw_fc) < -500.0
+    gc_scores = scorer.score_rna(gc_wt, [gc_wt, gc_mut], cpu=1)
+    assert gc_scores[0] == 0.0
+    assert np.isfinite(gc_scores[1]) and gc_scores[1] < 0.0
+
+    # NaN delta, empty ensemble, and persistent ViennaRNA failures raise
+    with pytest.raises(FloatingPointError):
+        scorer._clip_delta(float("nan"), -1.0)
+    with pytest.raises(ValueError):
+        scorer.thermo_logp(toy_wt, [])
+
+    class _FailingFC:
+        def pf(self) -> tuple[str, float]:
+            return ("", scorer.VIENNA_INF)
+
+        def mfe(self) -> tuple[str, float]:
+            return ("", -10.0)
+
+        def exp_params_rescale(self, mfe: float) -> None:
+            pass
+
+    with pytest.raises(FloatingPointError):
+        scorer._pf_energy(_FailingFC())
+
+    real_fold_compound = RNA.fold_compound
+
+    class _EmptySampleFC:
+        def __init__(self, seq: str, md: object = None) -> None:
+            self._fc = real_fold_compound(seq, md)
+
+        def pf(self) -> tuple[str, float]:
+            return self._fc.pf()
+
+        def pbacktrack(self, n: int) -> list[str]:
+            return []
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(RNA, "fold_compound", _EmptySampleFC)
+        with pytest.raises(RuntimeError, match="pbacktrack"):
+            scorer.score_rna(toy_wt, [toy_mut], cpu=1)

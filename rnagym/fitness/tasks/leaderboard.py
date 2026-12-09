@@ -42,11 +42,12 @@ MODEL_LABELS = {
     "ntv3_650m": "Nucleotide Transformer v3 (650M)",
     "orthrus": "Orthrus",
     "rinalmo": "RiNALMo",
-    "RNA-2Di": "RNA-2Di",
+    "RNA-2Di": "Dinucleotide substitution matrix",
     "RNAErnie": "RNA-ERNIE",
     "RNA-FM": "RNA-FM",
     "rnagenesis": "RNAGenesis",
     "structrfm": "structRFM",
+    "ViennaRNA": "2D ensemble KLD",
 }
 
 
