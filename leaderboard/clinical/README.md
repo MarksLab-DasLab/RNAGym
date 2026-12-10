@@ -32,13 +32,17 @@ Macro AUROC within consequence classes, then the mean of the four units. [95% in
 | 11 | Nucleotide Transformer v3 (100M) | 0.59 | 0.60 | 0.57 | 0.64 | 0.54 |
 | 12 | Nucleotide Transformer v3 (8M) | 0.58 | 0.56 | 0.55 | 0.63 | 0.57 |
 | 13 | RiNALMo | 0.57 | 0.56 | 0.64 | 0.54 | 0.52 |
-| 14 | AIDO.RNA (25M) | 0.53 | 0.50 | 0.58 | 0.51 | 0.54 |
-| 15 | AIDO.RNA (1.6B) | 0.53 | 0.51 | 0.60 | 0.49 | 0.50 |
-| 16 | AIDO.RNA (1M) | 0.52 | 0.47 | 0.53 | 0.52 | 0.55 |
-| 17 | AIDO.RNA (650M) | 0.52 | 0.50 | 0.59 | 0.49 | 0.49 |
-| 18 | RNAGenesis | 0.51 | 0.50 | 0.58 | 0.48 | 0.47 |
-| 19 | Orthrus | 0.50 | 0.48 | 0.52 | 0.50 | 0.52 |
-| 20 | RNA-FM | 0.49 | 0.48 | 0.58 | 0.47 | 0.44 |
+| 14 | _Dinucleotide substitution matrix_\* | 0.56 | 0.57 | 0.55 | - | - |
+| 15 | AIDO.RNA (25M) | 0.53 | 0.50 | 0.58 | 0.51 | 0.54 |
+| 16 | AIDO.RNA (1.6B) | 0.53 | 0.51 | 0.60 | 0.49 | 0.50 |
+| 17 | _2D ensemble KLD_\* | 0.52 | 0.53 | 0.52 | - | - |
+| 18 | AIDO.RNA (1M) | 0.52 | 0.47 | 0.53 | 0.52 | 0.55 |
+| 19 | AIDO.RNA (650M) | 0.52 | 0.50 | 0.59 | 0.49 | 0.49 |
+| 20 | RNAGenesis | 0.51 | 0.50 | 0.58 | 0.48 | 0.47 |
+| 21 | Orthrus | 0.50 | 0.48 | 0.52 | 0.50 | 0.52 |
+| 22 | RNA-FM | 0.49 | 0.48 | 0.58 | 0.47 | 0.44 |
+
+\* Simple baselines without pretraining, scored on SNVs only; their ClinVar score averages the two SNV units.
 
 ### Mitochondrial (MITOMAP)
 
@@ -60,11 +64,13 @@ Mean of the tRNA and mRNA missense AUROC, on the processed RNA. Strata with fewe
 | 12 | Nucleotide Transformer v3 (650M) | 0.61 | 0.40 | 0.83 |
 | 13 | RNA-FM | 0.59 | 0.80 | 0.38 |
 | 14 | RNAGenesis | 0.59 | 0.74 | 0.43 |
-| 15 | AIDO.RNA (25M) | 0.52 | 0.52 | 0.52 |
-| 16 | Nucleotide Transformer v3 (100M) | 0.47 | 0.48 | 0.47 |
-| 17 | Orthrus | 0.47 | 0.56 | 0.39 |
-| 18 | Nucleotide Transformer v3 (8M) | 0.46 | 0.48 | 0.44 |
-| 19 | AIDO.RNA (1M) | 0.45 | 0.42 | 0.48 |
+| 15 | _Dinucleotide substitution matrix_ | 0.56 | 0.64 | 0.49 |
+| 16 | AIDO.RNA (25M) | 0.52 | 0.52 | 0.52 |
+| 17 | _2D ensemble KLD_ | 0.48 | 0.50 | 0.46 |
+| 18 | Nucleotide Transformer v3 (100M) | 0.47 | 0.48 | 0.47 |
+| 19 | Orthrus | 0.47 | 0.56 | 0.39 |
+| 20 | Nucleotide Transformer v3 (8M) | 0.46 | 0.48 | 0.44 |
+| 21 | AIDO.RNA (1M) | 0.45 | 0.42 | 0.48 |
 <!-- END GENERATED TABLES -->
 
 Notes:

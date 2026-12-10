@@ -141,3 +141,9 @@ def predictors_for(name: str) -> list[str]:
         for p in PREDICTORS
         if not (name.startswith("mt_") and "chrM" in PHYLOP.get(p, ("", "", ()))[2])
     ]
+
+
+VIENNA_CAP = 201
+
+# Simple substitution-only baselines without pretraining, scored on SNVs
+BASELINES = ("ViennaRNA", "RNA-2Di")
