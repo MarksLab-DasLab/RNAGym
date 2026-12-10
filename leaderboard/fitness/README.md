@@ -21,16 +21,16 @@ pretraining. Higher is better.
 | 7 | Evo 2 (7B) | 0.06 | 0.41 | 0.12 | 0.20 |
 | 8 | AIDO.RNA (1.6B) | 0.05 | 0.47 | 0.07 | 0.20 |
 | 9 | Evo 2 (1B base) | 0.00 | 0.45 | 0.13 | 0.20 |
-| 10 | RNA-ERNIE | 0.14 | 0.39 | 0.03 | 0.19 |
-| 11 | RNAGenesis | 0.07 | 0.45 | 0.03 | 0.18 |
-| 12 | _Mutation count_ | 0.20 | 0.46 | -0.12 | 0.18 |
-| 13 | RiNALMo | -0.02 | 0.48 | 0.05 | 0.17 |
-| 14 | AIDO.RNA (25M) | -0.02 | 0.46 | 0.03 | 0.16 |
-| 15 | structRFM | -0.02 | 0.45 | 0.03 | 0.15 |
-| 16 | RNA-FM | -0.01 | 0.48 | 0.00 | 0.15 |
-| 17 | AIDO.RNA (300M) | -0.02 | 0.45 | 0.04 | 0.15 |
-| 18 | Evo 1.5 | 0.06 | 0.39 | 0.00 | 0.15 |
-| 19 | Nucleotide Transformer v3 (650M) | -0.02 | 0.36 | 0.04 | 0.13 |
+| 10 | RNAGenesis | 0.07 | 0.45 | 0.03 | 0.18 |
+| 11 | _Mutation count_ | 0.20 | 0.46 | -0.12 | 0.18 |
+| 12 | RiNALMo | -0.02 | 0.48 | 0.05 | 0.17 |
+| 13 | AIDO.RNA (25M) | -0.02 | 0.46 | 0.03 | 0.16 |
+| 14 | structRFM | -0.02 | 0.45 | 0.03 | 0.15 |
+| 15 | RNA-FM | -0.01 | 0.48 | 0.00 | 0.15 |
+| 16 | AIDO.RNA (300M) | -0.02 | 0.45 | 0.04 | 0.15 |
+| 17 | Evo 1.5 | 0.06 | 0.39 | 0.00 | 0.15 |
+| 18 | Nucleotide Transformer v3 (650M) | -0.02 | 0.36 | 0.04 | 0.13 |
+| 19 | RNA-ERNIE | 0.03 | 0.30 | 0.06 | 0.13 |
 | 20 | EVA (1.4B GLM) | -0.06 | 0.31 | 0.13 | 0.13 |
 | 21 | EVA (1.4B CLM) | -0.05 | 0.32 | 0.10 | 0.12 |
 | 22 | Nucleotide Transformer v3 (8M) | -0.01 | 0.27 | 0.10 | 0.12 |
@@ -64,7 +64,6 @@ Ribozyme, by mutation count (molecules):
 | Evo 2 (7B) | 0.02 | 0.02 | 0.05 | 0.05 | 0.03 | 0.02 | 0.01 | 0.01 | 0.03 |
 | AIDO.RNA (1.6B) | 0.07 | 0.03 | 0.04 | 0.01 | 0.03 | 0.00 | 0.00 | -0.01 | 0.01 |
 | Evo 2 (1B base) | -0.04 | -0.03 | -0.05 | -0.04 | -0.01 | -0.02 | -0.03 | 0.01 | 0.04 |
-| RNA-ERNIE | 0.02 | 0.02 | -0.02 | 0.01 | 0.05 | 0.06 | 0.10 | 0.01 | 0.02 |
 | RNAGenesis | 0.08 | 0.01 | 0.03 | -0.02 | 0.03 | 0.03 | 0.02 | 0.03 | 0.09 |
 | RiNALMo | -0.03 | -0.03 | -0.01 | 0.00 | 0.03 | 0.01 | 0.01 | 0.06 | 0.05 |
 | AIDO.RNA (25M) | -0.01 | -0.05 | -0.05 | -0.06 | 0.05 | 0.09 | 0.12 | 0.14 | 0.07 |
@@ -73,6 +72,7 @@ Ribozyme, by mutation count (molecules):
 | AIDO.RNA (300M) | -0.03 | -0.05 | -0.06 | -0.07 | 0.05 | 0.07 | 0.11 | 0.13 | 0.09 |
 | Evo 1.5 | -0.02 | -0.02 | 0.04 | 0.03 | 0.02 | 0.06 | 0.08 | 0.05 | 0.06 |
 | Nucleotide Transformer v3 (650M) | -0.04 | -0.06 | -0.03 | -0.05 | 0.02 | 0.05 | 0.08 | 0.09 | -0.02 |
+| RNA-ERNIE | 0.02 | 0.00 | -0.06 | -0.04 | 0.01 | 0.03 | 0.03 | -0.03 | -0.03 |
 | EVA (1.4B GLM) | -0.05 | -0.12 | -0.11 | -0.08 | -0.01 | -0.01 | 0.00 | -0.02 | 0.05 |
 | EVA (1.4B CLM) | -0.06 | -0.10 | -0.09 | -0.08 | -0.01 | 0.02 | 0.03 | 0.00 | 0.05 |
 | Nucleotide Transformer v3 (8M) | -0.01 | -0.05 | -0.05 | -0.02 | 0.02 | 0.03 | 0.08 | 0.06 | 0.04 |
@@ -98,7 +98,6 @@ tRNA, by mutation count (molecules):
 | Evo 2 (7B) | 0.42 | 0.36 | 0.18 | 0.09 | 0.07 | 0.07 | -0.01 | 0.00 | 0.17 |
 | AIDO.RNA (1.6B) | 0.54 | 0.37 | 0.14 | 0.03 | 0.02 | 0.03 | 0.02 | 0.05 | 0.08 |
 | Evo 2 (1B base) | 0.50 | 0.41 | 0.21 | 0.12 | 0.10 | 0.10 | 0.04 | 0.04 | 0.11 |
-| RNA-ERNIE | 0.32 | 0.27 | 0.14 | 0.12 | 0.11 | 0.10 | 0.07 | 0.05 | 0.33 |
 | RNAGenesis | 0.45 | 0.31 | 0.11 | 0.00 | 0.00 | -0.02 | -0.05 | 0.04 | 0.07 |
 | RiNALMo | 0.64 | 0.45 | 0.18 | 0.07 | 0.05 | 0.06 | 0.00 | 0.03 | 0.02 |
 | AIDO.RNA (25M) | 0.53 | 0.39 | 0.17 | 0.08 | 0.08 | 0.08 | 0.06 | 0.08 | 0.17 |
@@ -107,6 +106,7 @@ tRNA, by mutation count (molecules):
 | AIDO.RNA (300M) | 0.54 | 0.36 | 0.14 | 0.05 | 0.05 | 0.07 | 0.05 | 0.04 | 0.12 |
 | Evo 1.5 | 0.37 | 0.37 | 0.18 | 0.11 | 0.09 | 0.09 | 0.01 | 0.11 | 0.15 |
 | Nucleotide Transformer v3 (650M) | 0.47 | 0.35 | 0.18 | 0.08 | 0.07 | 0.06 | 0.03 | -0.02 | 0.04 |
+| RNA-ERNIE | 0.21 | 0.18 | 0.09 | 0.08 | 0.07 | 0.08 | 0.03 | 0.03 | 0.26 |
 | EVA (1.4B GLM) | 0.40 | 0.33 | 0.16 | 0.09 | 0.07 | 0.05 | 0.00 | 0.09 | -0.03 |
 | EVA (1.4B CLM) | 0.43 | 0.32 | 0.15 | 0.07 | 0.06 | 0.06 | 0.02 | 0.15 | -0.01 |
 | Nucleotide Transformer v3 (8M) | 0.30 | 0.22 | 0.12 | 0.07 | 0.08 | 0.06 | 0.01 | 0.07 | 0.15 |
@@ -132,7 +132,6 @@ Aptamer, by mutation count (molecules):
 | Evo 2 (7B) | 0.08 | 0.02 |
 | AIDO.RNA (1.6B) | 0.10 | -0.02 |
 | Evo 2 (1B base) | 0.07 | 0.06 |
-| RNA-ERNIE | 0.21 | 0.04 |
 | RNAGenesis | 0.04 | -0.04 |
 | RiNALMo | 0.04 | 0.01 |
 | AIDO.RNA (25M) | 0.06 | -0.06 |
@@ -141,6 +140,7 @@ Aptamer, by mutation count (molecules):
 | AIDO.RNA (300M) | 0.05 | -0.06 |
 | Evo 1.5 | -0.01 | -0.05 |
 | Nucleotide Transformer v3 (650M) | 0.05 | -0.03 |
+| RNA-ERNIE | 0.11 | 0.03 |
 | EVA (1.4B GLM) | 0.14 | 0.04 |
 | EVA (1.4B CLM) | 0.05 | 0.01 |
 | Nucleotide Transformer v3 (8M) | 0.04 | 0.03 |
@@ -163,10 +163,9 @@ excluded because they measure protein function or splicing efficiency.
 Masked language models use `wt-fill`: mask each mutated position in the wild-type
 sequence and sum `log p(mutant) - log p(wild type)`. This follows the [ESM][1]
 and [ProteinGym][2] implementations. All four [fill strategies][3] are available
-in the prediction files. RNA-ERNIE uses unmasked wild-type probability changes.
-GenSLM uses mean next-codon log likelihood, excluding padding. EVmutation
-scores the change in statistical energy of a pairwise model fitted to each
-assay's Riboseek MSA. 2D ensemble KLD (ViennaRNA) samples 1,000 structures from
+in the prediction files. GenSLM uses mean next-codon log likelihood, excluding
+padding. EVmutation scores the change in statistical energy of a pairwise model
+fitted to each assay's Riboseek MSA. 2D ensemble KLD (ViennaRNA) samples 1,000 structures from
 the wild-type Boltzmann ensemble, opens base pairs incompatible with each
 variant, and scores the mean log Boltzmann probability change relative to the
 wild type, clipped at zero. Dinucleotide substitution matrix (RNA-2Di) sums,

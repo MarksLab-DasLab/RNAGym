@@ -67,8 +67,6 @@ ignore-missing-imports = [
   "genslm",
   "huggingface_hub",
   "modelgenerator.*",
-  "paddle",
-  "paddlenlp.*",
   "pandas",
   # A compiled extension without type stubs
   "pyBigWig",

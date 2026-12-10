@@ -236,17 +236,12 @@ check-published = "python -m rnagym.fitness.tasks.check_published orthrus"
 predict = "bash baselines/Orthrus/score_orthrus.sh"
 
 [feature.rna-ernie.dependencies]
-# Avoid loading NumPy's MKL alongside Paddle's bundled MKL runtime
-libblas = { version = "*", build = "*openblas" }
-numpy = "==1.23.1"
-paddlepaddle = { version = "==2.5.2", build = "py39_cpu_many_linux", channel = "Paddle" }
-pip = "25.*"
-protobuf = "==3.20.2"
-python = "3.9.*"
+pytest = "8.*"
+python = "3.11.*"
 
 [feature.rna-ernie.pypi-dependencies]
-paddlenlp = "==2.5.2"
-sentencepiece = "==0.1.97"
+torch = "==2.6.0"
+transformers = "==4.55.4"
 
 [feature.rna-ernie.tasks]
 weights = "bash sh/fetch-weight.sh rna-ernie"
