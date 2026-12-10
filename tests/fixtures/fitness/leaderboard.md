@@ -7,17 +7,17 @@
 | 2 | _2D ensemble KLD_ | 0.47 | 0.67 | 0.26 | 0.47 |
 | 3 | _Mutation count_ | 0.47 | 0.63 | 0.12 | 0.41 |
 | 4 | _EVmutation_\* | 0.38 | 0.48 | 0.12 | 0.33 |
-| 5 | RNA-ERNIE | 0.26 | 0.57 | -0.14 | 0.23 |
-| 6 | AIDO.RNA (1.6B) | 0.22 | 0.63 | -0.29 | 0.19 |
-| 7 | Evo 2 (7B) | 0.15 | 0.58 | -0.24 | 0.16 |
-| 8 | AIDO.RNA (650M) | 0.25 | 0.65 | -0.44 | 0.15 |
-| 9 | RiNALMo | 0.05 | 0.64 | -0.27 | 0.14 |
-| 10 | RNAGenesis | 0.16 | 0.66 | -0.43 | 0.13 |
-| 11 | Evo 2 (20B) | 0.17 | 0.61 | -0.40 | 0.13 |
-| 12 | Evo 2 (40B) | 0.14 | 0.61 | -0.40 | 0.12 |
-| 13 | Evo 2 (1B base) | 0.04 | 0.57 | -0.33 | 0.10 |
-| 14 | RNA-FM | 0.10 | 0.56 | -0.37 | 0.09 |
-| 15 | structRFM | -0.05 | 0.57 | -0.25 | 0.09 |
+| 5 | AIDO.RNA (1.6B) | 0.22 | 0.63 | -0.29 | 0.19 |
+| 6 | Evo 2 (7B) | 0.15 | 0.58 | -0.24 | 0.16 |
+| 7 | AIDO.RNA (650M) | 0.25 | 0.65 | -0.44 | 0.15 |
+| 8 | RiNALMo | 0.05 | 0.64 | -0.27 | 0.14 |
+| 9 | RNAGenesis | 0.16 | 0.66 | -0.43 | 0.13 |
+| 10 | Evo 2 (20B) | 0.17 | 0.61 | -0.40 | 0.13 |
+| 11 | Evo 2 (40B) | 0.14 | 0.61 | -0.40 | 0.12 |
+| 12 | Evo 2 (1B base) | 0.04 | 0.57 | -0.33 | 0.10 |
+| 13 | RNA-FM | 0.10 | 0.56 | -0.37 | 0.09 |
+| 14 | structRFM | -0.05 | 0.57 | -0.25 | 0.09 |
+| 15 | RNA-ERNIE | -0.07 | 0.44 | -0.12 | 0.08 |
 | 16 | Evo 1.5 | 0.06 | 0.57 | -0.41 | 0.07 |
 | 17 | EVA (1.4B GLM) | -0.10 | 0.44 | -0.30 | 0.01 |
 | 18 | EVA (1.4B CLM) | -0.13 | 0.49 | -0.32 | 0.01 |
@@ -49,7 +49,6 @@ Ribozyme, by mutation count (molecules):
 | _Dinucleotide substitution matrix_ | 0.06 | 0.13 |
 | _2D ensemble KLD_ | 0.08 | -0.32 |
 | _EVmutation_\* | 0.30 | 0.14 |
-| RNA-ERNIE | -0.03 | 0.10 |
 | AIDO.RNA (1.6B) | 0.17 | 0.36 |
 | Evo 2 (7B) | 0.00 | 0.28 |
 | AIDO.RNA (650M) | 0.11 | 0.29 |
@@ -60,6 +59,7 @@ Ribozyme, by mutation count (molecules):
 | Evo 2 (1B base) | 0.08 | 0.40 |
 | RNA-FM | 0.13 | 0.08 |
 | structRFM | 0.42 | 0.24 |
+| RNA-ERNIE | 0.16 | 0.36 |
 | Evo 1.5 | 0.36 | 0.50 |
 | EVA (1.4B GLM) | 0.12 | 0.24 |
 | EVA (1.4B CLM) | 0.03 | 0.06 |
@@ -83,7 +83,6 @@ tRNA, by mutation count (molecules):
 | _Dinucleotide substitution matrix_ | 0.11 | 0.10 |
 | _2D ensemble KLD_ | 0.33 | -0.08 |
 | _EVmutation_\* | 0.42 | -0.07 |
-| RNA-ERNIE | 0.19 | -0.12 |
 | AIDO.RNA (1.6B) | 0.34 | 0.20 |
 | Evo 2 (7B) | 0.29 | -0.07 |
 | AIDO.RNA (650M) | 0.19 | -0.01 |
@@ -94,6 +93,7 @@ tRNA, by mutation count (molecules):
 | Evo 2 (1B base) | 0.38 | 0.15 |
 | RNA-FM | 0.00 | 0.24 |
 | structRFM | 0.20 | -0.16 |
+| RNA-ERNIE | 0.20 | -0.06 |
 | Evo 1.5 | 0.12 | 0.11 |
 | EVA (1.4B GLM) | 0.13 | 0.13 |
 | EVA (1.4B CLM) | 0.00 | 0.06 |
@@ -117,7 +117,6 @@ Aptamer, by mutation count (molecules):
 | _Dinucleotide substitution matrix_ | 0.12 | -0.06 |
 | _2D ensemble KLD_ | 0.44 | 0.23 |
 | _EVmutation_\* | 0.29 | -0.36 |
-| RNA-ERNIE | 0.06 | -0.06 |
 | AIDO.RNA (1.6B) | -0.12 | -0.33 |
 | Evo 2 (7B) | -0.32 | -0.25 |
 | AIDO.RNA (650M) | -0.28 | -0.20 |
@@ -128,6 +127,7 @@ Aptamer, by mutation count (molecules):
 | Evo 2 (1B base) | -0.22 | -0.31 |
 | RNA-FM | -0.22 | -0.09 |
 | structRFM | -0.15 | -0.13 |
+| RNA-ERNIE | -0.23 | 0.15 |
 | Evo 1.5 | -0.19 | -0.40 |
 | EVA (1.4B GLM) | -0.22 | -0.17 |
 | EVA (1.4B CLM) | -0.22 | -0.21 |

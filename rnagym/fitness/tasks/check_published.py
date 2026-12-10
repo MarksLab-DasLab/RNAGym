@@ -31,6 +31,7 @@ from rnagym.fitness.data import read_reference
 from rnagym.fitness.tasks.merge_scoring_files import standardize_mutation
 from rnagym.fitness.tasks.model_registry import (
     ASSAY_GROUPS,
+    CANONICAL_FOUR_FILL_NAMES,
     CHECKPOINT_MODELS,
     FOUR_FILL_SPECS,
     SCORE_COLS,
@@ -146,7 +147,11 @@ MODEL_FAMILIES = {
         prediction_variable="NTV3_PREDICTION_NAME",
     ),
     "orthrus": ModelFamily("baselines/Orthrus/score_orthrus.sh", (("orthrus", None),)),
-    "rna-ernie": ModelFamily("baselines/RNAERNIE/run.sh", (("RNAErnie", None),)),
+    "rna-ernie": ModelFamily(
+        "baselines/RNAERNIE/run.sh",
+        (("rna_ernie", None),),
+        native_test="test_rna_ernie_scoring",
+    ),
     "rna-fm": ModelFamily("baselines/RNA_FM/score_rna_fm.sh", (("rna_fm", None),)),
     "rnagenesis": ModelFamily(
         "baselines/RNAGenesis/score_rnagenesis.sh", (("rnagenesis", None),)
@@ -376,7 +381,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         else:
             if not args.leaderboard_only:
                 models = [
-                    "RNA-FM" if name == "rna_fm" else name
+                    CANONICAL_FOUR_FILL_NAMES.get(name, name)
                     for family in MODEL_FAMILIES.values()
                     for name, _ in family.checkpoints
                 ]
@@ -584,7 +589,6 @@ def runtime_versions() -> dict[str, str]:
         "nvidia-cudnn-cu12",
         "nvidia-cufft-cu12",
         "numpy",
-        "paddlepaddle",
         "polars",
         "scipy",
         "torch",

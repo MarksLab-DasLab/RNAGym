@@ -578,3 +578,246 @@ def test_vienna_scoring(fitness_data, monkeypatch) -> None:
         scoped.setattr(RNA, "fold_compound", _EmptySampleFC)
         with pytest.raises(RuntimeError, match="pbacktrack"):
             scorer.score_rna(toy_wt, [toy_mut], cpu=1)
+
+
+def test_rna_ernie_scoring(fitness_data, monkeypatch) -> None:
+    """Validate RNA-ERNIE Paddle-to-PyTorch loader and four-fill masked-marginal parity."""
+    if MODEL != "rna-ernie":
+        pytest.skip("Run through the RNA-ERNIE environment")
+    import json
+    import pickle
+
+    import torch
+
+    from rnagym.fitness.baselines.RNAERNIE import compute_fitness as scorer
+
+    # Restricted unpickler refuses arbitrary globals
+    bad_pickle = fitness_data / "bad.pdparams"
+    bad_pickle.write_bytes(b"\x80\x04cbuiltins\neval\n.")
+    with pytest.raises(pickle.UnpicklingError, match="Disallowed pickle global"):
+        scorer.load_pdparams(bad_pickle)
+
+    ckpt = ConfigFitness.CHECKPOINT_DIR / "rna-ernie/checkpoint_final"
+    bad_dir = fitness_data / "bad_ckpt"
+    bad_dir.mkdir()
+    raw_cfg = json.loads((ckpt / "model_config.json").read_text())
+    task_cfg = json.loads(json.dumps(raw_cfg))
+    task_cfg["init_args"][0]["use_task_id"] = True
+    (bad_dir / "model_config.json").write_text(json.dumps(task_cfg))
+    with pytest.raises(ValueError, match="use_task_id"):
+        scorer.load_ernie_as_bert(bad_dir)
+
+    # Reject unexpected keys and untied decoder weights on synthetic checkpoints
+    tiny_cfg = {
+        "init_class": "ErnieForMaskedLM",
+        "init_args": [
+            {
+                "init_class": "ErnieModel",
+                "vocab_size": 39,
+                "hidden_size": 16,
+                "num_hidden_layers": 1,
+                "num_attention_heads": 2,
+                "intermediate_size": 32,
+                "hidden_act": "relu",
+                "hidden_dropout_prob": 0.1,
+                "attention_probs_dropout_prob": 0.1,
+                "max_position_embeddings": 513,
+                "type_vocab_size": 2,
+                "initializer_range": 0.02,
+                "pad_token_id": 0,
+            }
+        ],
+    }
+
+    def tiny_weights() -> dict[str, object]:
+        emb = np.zeros((39, 16), dtype=np.float32)
+        return {
+            "ernie.embeddings.word_embeddings.weight": emb,
+            "ernie.embeddings.position_embeddings.weight": np.zeros(
+                (513, 16), dtype=np.float32
+            ),
+            "ernie.embeddings.token_type_embeddings.weight": np.zeros(
+                (2, 16), dtype=np.float32
+            ),
+            "ernie.embeddings.layer_norm.weight": np.ones(16, dtype=np.float32),
+            "ernie.embeddings.layer_norm.bias": np.zeros(16, dtype=np.float32),
+            "ernie.encoder.layers.0.self_attn.q_proj.weight": np.zeros(
+                (16, 16), dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.self_attn.q_proj.bias": np.zeros(
+                16, dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.self_attn.k_proj.weight": np.zeros(
+                (16, 16), dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.self_attn.k_proj.bias": np.zeros(
+                16, dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.self_attn.v_proj.weight": np.zeros(
+                (16, 16), dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.self_attn.v_proj.bias": np.zeros(
+                16, dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.self_attn.out_proj.weight": np.zeros(
+                (16, 16), dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.self_attn.out_proj.bias": np.zeros(
+                16, dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.norm1.weight": np.ones(16, dtype=np.float32),
+            "ernie.encoder.layers.0.norm1.bias": np.zeros(16, dtype=np.float32),
+            "ernie.encoder.layers.0.linear1.weight": np.zeros(
+                (16, 32), dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.linear1.bias": np.zeros(32, dtype=np.float32),
+            "ernie.encoder.layers.0.linear2.weight": np.zeros(
+                (32, 16), dtype=np.float32
+            ),
+            "ernie.encoder.layers.0.linear2.bias": np.zeros(16, dtype=np.float32),
+            "ernie.encoder.layers.0.norm2.weight": np.ones(16, dtype=np.float32),
+            "ernie.encoder.layers.0.norm2.bias": np.zeros(16, dtype=np.float32),
+            "cls.predictions.transform.weight": np.zeros((16, 16), dtype=np.float32),
+            "cls.predictions.transform.bias": np.zeros(16, dtype=np.float32),
+            "cls.predictions.layer_norm.weight": np.ones(16, dtype=np.float32),
+            "cls.predictions.layer_norm.bias": np.zeros(16, dtype=np.float32),
+            "cls.predictions.decoder_weight": emb.copy(),
+            "cls.predictions.decoder_bias": np.zeros(39, dtype=np.float32),
+        }
+
+    (bad_dir / "model_config.json").write_text(json.dumps(tiny_cfg))
+    extra = tiny_weights()
+    extra["unexpected.weight"] = np.zeros(4, dtype=np.float32)
+    (bad_dir / "model_state.pdparams").write_bytes(pickle.dumps(extra))
+    with pytest.raises(ValueError, match="Unexpected parameters"):
+        scorer.load_ernie_as_bert(bad_dir)
+
+    untied = tiny_weights()
+    untied["cls.predictions.decoder_weight"] = np.ones((39, 16), dtype=np.float32)
+    (bad_dir / "model_state.pdparams").write_bytes(pickle.dumps(untied))
+    with pytest.raises(ValueError, match="not tied"):
+        scorer.load_ernie_as_bert(bad_dir)
+
+    # Real checkpoint: score Pitt (single mutants) and Tome GFP (multi-mutants)
+    reference = pl.read_csv(ConfigFitness.REFERENCE_FILE).with_row_index("row_id")
+    pitt_row = int(
+        reference.filter(pl.col("DMS_ID") == "Pitt_2010_ribozyme")["row_id"][0]
+    )
+    gfp_row = int(
+        reference.filter(pl.col("DMS_ID") == "Tome_2014_GFP_aptamer")["row_id"][0]
+    )
+    output = fitness_data / "rna_ernie_scored"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        shlex.split(
+            f"rna_ernie --rows {pitt_row},{gfp_row} --output {output} --checkpoint {ckpt}"
+        ),
+    )
+    scorer.main(scorer.RNAErnieAdapter())
+
+    pitt = pl.read_csv(output / "Pitt_2010_ribozyme.csv")
+    for strat in ("mask_fill", "mut_fill", "match_fill"):
+        np.testing.assert_allclose(
+            pitt["rna_ernie_score_wt_fill"],
+            pitt[f"rna_ernie_score_{strat}"],
+            rtol=0,
+            atol=1e-6,
+        )
+
+    # Independent one-context-at-a-time verification on Tome GFP multi-mutants
+    # and padding invariance vs right-padding to 512 tokens
+    vocab = scorer.load_vocab()
+    device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    model = scorer.load_ernie_as_bert(ckpt).to(device).eval()
+
+    gfp_wt = (
+        reference.filter(pl.col("DMS_ID") == "Tome_2014_GFP_aptamer")[
+            "RAW_CONSTRUCT_SEQ"
+        ][0]
+        .upper()
+        .replace("U", "T")
+    )
+    gfp = pl.read_csv(output / "Tome_2014_GFP_aptamer.csv")
+
+    def log_probs_for(seq: list[int]) -> np.ndarray:
+        ids = torch.tensor(
+            [[vocab["[CLS]"], *seq, vocab["[SEP]"]]], dtype=torch.long, device=device
+        )
+        mask = torch.ones_like(ids)
+        with torch.inference_mode():
+            logits = model(input_ids=ids, attention_mask=mask).logits[0]
+            return torch.log_softmax(logits.float(), dim=-1).cpu().numpy()
+
+    # Check padding invariance against 512-token right-padded input
+    wt_tokens = [vocab[b] for b in gfp_wt]
+    unpad_ids = torch.tensor(
+        [[vocab["[CLS]"], *wt_tokens, vocab["[SEP]"]]], dtype=torch.long, device=device
+    )
+    pad_len = 512 - unpad_ids.shape[1]
+    pad_ids = torch.cat(
+        [
+            unpad_ids,
+            torch.full((1, pad_len), vocab["[PAD]"], dtype=torch.long, device=device),
+        ],
+        dim=1,
+    )
+    pad_mask = torch.cat(
+        [
+            torch.ones_like(unpad_ids),
+            torch.zeros((1, pad_len), dtype=torch.long, device=device),
+        ],
+        dim=1,
+    )
+    with torch.inference_mode():
+        unpad_logits = model(
+            input_ids=unpad_ids, attention_mask=torch.ones_like(unpad_ids)
+        ).logits[0]
+        pad_logits = model(input_ids=pad_ids, attention_mask=pad_mask).logits[
+            0, : unpad_ids.shape[1]
+        ]
+    np.testing.assert_allclose(
+        unpad_logits.cpu().numpy(), pad_logits.cpu().numpy(), atol=1e-4, rtol=0
+    )
+
+    # Verify all four fill strategies on the first 5 Tome GFP variants
+    for row in gfp.head(5).iter_rows(named=True):
+        muts = []
+        for token in row["mutant"].upper().replace("U", "T").split(","):
+            muts.append((int(token[1:-1]) - 1, token[0], token[-1]))
+        mt_tokens = list(wt_tokens)
+        for pos, _, mt_b in muts:
+            mt_tokens[pos] = vocab[mt_b]
+
+        wt_s = mask_s = mut_s = match_s = 0.0
+        joint = list(wt_tokens)
+        for pos, _, _ in muts:
+            joint[pos] = vocab["[MASK]"]
+        lp_joint = log_probs_for(joint)
+
+        for pos, wt_b, mt_b in muts:
+            w_ctx = list(wt_tokens)
+            w_ctx[pos] = vocab["[MASK]"]
+            lp_w = log_probs_for(w_ctx)[pos + 1]
+
+            m_ctx = list(mt_tokens)
+            m_ctx[pos] = vocab["[MASK]"]
+            lp_m = log_probs_for(m_ctx)[pos + 1]
+
+            wi, mi = vocab[wt_b], vocab[mt_b]
+            wt_s += float(lp_w[mi] - lp_w[wi])
+            mask_s += float(lp_joint[pos + 1, mi] - lp_joint[pos + 1, wi])
+            mut_s += float(lp_m[mi] - lp_m[wi])
+            match_s += float(lp_m[mi] - lp_w[wi])
+
+        np.testing.assert_allclose(
+            [
+                row["rna_ernie_score_wt_fill"],
+                row["rna_ernie_score_mask_fill"],
+                row["rna_ernie_score_mut_fill"],
+                row["rna_ernie_score_match_fill"],
+            ],
+            [wt_s, mask_s, mut_s, match_s],
+            atol=1e-4,
+            rtol=0,
+        )

@@ -75,7 +75,6 @@ SCORE_COLS: dict[str, str | dict[str, str]] = {
     "eva_1.4b_glm": "eva_1.4b_glm_score",
     "eva_1.4b_clm": "eva_1.4b_clm_score",
     "GenSLM": "logit_scores",
-    "RNAErnie": "Mutation_Scores",
     "EVmutation": "prediction_epistatic",
     "RNA-2Di": "rna2di_score",
     "ViennaRNA": "viennarna_score",
@@ -95,13 +94,18 @@ FOUR_FILL_SPECS = {
     "aido_rna_300m": ("aido_rna_300m_4fill", "aido_rna_score"),
     "aido_rna_650m": ("aido_rna_650m_4fill", "aido_rna_score"),
     "orthrus": ("orthrus_4fill", "orthrus_score"),
+    "rna_ernie": ("rna_ernie_4fill", "rna_ernie_score"),
     "structrfm": ("structrfm_4fill", "structrfm_score"),
+}
+CANONICAL_FOUR_FILL_NAMES = {
+    "rna_fm": "RNA-FM",
+    "rna_ernie": "RNAErnie",
 }
 STRATEGIES = ("wt_fill", "mask_fill", "mut_fill", "match_fill")
 
 SCORE_COLS.update(
     {
-        ("RNA-FM" if name == "rna_fm" else name): {
+        CANONICAL_FOUR_FILL_NAMES.get(name, name): {
             "folder": folder,
             "column": f"{stem}_wt_fill",
         }
