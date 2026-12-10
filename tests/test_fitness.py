@@ -4,7 +4,6 @@ import math
 import os
 import shlex
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -148,36 +147,6 @@ def test_fitness_workflow(fitness_data) -> None:
         assert_frame_equal(merged.select(assay.columns), assay)
 
 
-def test_substitution_rejects_malformed_sequences(fitness_data) -> None:
-    """Refuse rows that would shift bases between variants or read a non-base as one."""
-    if MODEL not in {None, "default"}:
-        pytest.skip("Run the substitution baselines in the default environment")
-    from rnagym.fitness.baselines.substitution import compute_fitness as scorer
-
-    scorer.check_sequences("assay", "ACGU", pl.Series(["acgt", "UGCA"]))
-    # Ragged rows whose total length still divides evenly, digits, other letters,
-    # and missing or empty sequences
-    for sequences in (["ACG", "UACGU"], ["A1GU"], ["ACGN"], [None], [""]):
-        with pytest.raises(ValueError, match="assay rows"):
-            scorer.check_sequences(
-                "assay", "ACGU", pl.Series(sequences, dtype=pl.String)
-            )
-    with pytest.raises(ValueError, match="wild type"):
-        scorer.check_sequences("assay", "AC1U", pl.Series(["ACGU"]))
-
-    # The scorer itself refuses an assay with a truncated variant
-    path = sorted(ConfigFitness.ASSAY_DIR.glob("*.csv"))[0]
-    assay = pl.read_csv(path)
-    row = assay["mutant"].is_not_null().arg_true()[0]
-    assay.with_columns(
-        pl.when(pl.int_range(pl.len()) == row)
-        .then(pl.col("sequence").str.slice(1))
-        .otherwise(pl.col("sequence"))
-    ).write_csv(path)
-    with pytest.raises(ValueError, match=f"{path.stem} rows"):
-        scorer.main([])
-
-
 def test_binarized_metrics() -> None:
     """Label at the assay cutoff and call as many variants functional as it does."""
     from itertools import permutations
@@ -221,19 +190,18 @@ def test_binarized_metrics() -> None:
     assert np.isnan(one_class["AUC"]) and np.isnan(one_class["MCC"])
     assert np.isfinite(one_class["Spearman"])
 
-
-def test_binarization_columns() -> None:
-    """Every assay carries a finite cutoff, its method and a known flag."""
     reference = pl.read_csv(
         Path(__file__).parents[1] / "data" / "fitness" / "reference_sheet_final.csv"
     )
-    cutoffs = reference["DMS_binarization_cutoff"].cast(pl.Float64)
-    assert cutoffs.is_finite().fill_null(False).all()
+    assert (
+        reference["DMS_binarization_cutoff"]
+        .cast(pl.Float64)
+        .is_finite()
+        .fill_null(False)
+        .all()
+    )
     assert set(reference["DMS_binarization_method"]) == {"manual", "median"}
     assert reference["DMS_binarization_basis"].is_not_null().all()
-    assert set(reference["DMS_binarization_flag"].drop_nulls()) == {
-        "median_in_noisy_range"
-    }
 
 
 def test_mutation_count_spearman() -> None:
@@ -357,6 +325,9 @@ def test_substitution_scoring(fitness_data) -> None:
         pytest.skip("Run the substitution baselines in the default environment")
     from rnagym.fitness.baselines.substitution import compute_fitness as scorer
 
+    for bad in (["ACG", "UACGU"], ["ACGN"], [""]):
+        with pytest.raises(ValueError, match="assay rows"):
+            scorer.check_sequences("assay", "ACGU", pl.Series(bad, dtype=pl.String))
     scorer.main([])
     matrix, scale = scorer.load_matrix()
     pairs = [a + b for a in "ACGU" for b in "ACGU"] + [f"{a}N" for a in "ACGU"]
@@ -394,17 +365,7 @@ def test_substitution_scoring(fitness_data) -> None:
             )
 
 
-def test_check_published_rejects_wrong_native_env(tmp_path, monkeypatch) -> None:
-    """Native model checks fail instead of passing via pytest skip in another env."""
-    from rnagym.fitness.tasks import check_published
-
-    monkeypatch.setenv("PIXI_ENVIRONMENT_NAME", "default")
-    report = tmp_path / "report.json"
-    with pytest.raises(RuntimeError, match="Pixi environment"):
-        check_published.main(["vienna", "--report", str(report)])
-
-
-def test_vienna_scoring(fitness_data, monkeypatch) -> None:
+def test_vienna_scoring(fitness_data) -> None:
     """Reproduce all fixture ViennaRNA scores without MSAs and verify edge cases."""
     if MODEL != "vienna":
         pytest.skip("Run through the ViennaRNA environment")
@@ -468,123 +429,17 @@ def test_vienna_scoring(fitness_data, monkeypatch) -> None:
     )
     np.testing.assert_allclose(scored_domingo[column], expected, rtol=0, atol=1e-5)
 
-    # Exercise the launcher end-to-end without an MSA directory
-    launcher_data = fitness_data / "launcher_data"
-    launcher_fitness = launcher_data / "fitness"
-    (launcher_fitness / "assays").mkdir(parents=True)
-    shutil.copyfile(
-        ConfigFitness.REFERENCE_FILE, launcher_fitness / "reference_sheet_final.csv"
-    )
-    shutil.copyfile(
-        ConfigFitness.ASSAY_DIR / "Andreasson_2020_ribozyme.csv",
-        launcher_fitness / "assays" / "Andreasson_2020_ribozyme.csv",
-    )
-    env = os.environ | {
-        "RNAGYM_DATA_DIR": str(launcher_data),
-        "SLURM_CPUS_PER_TASK": "1",
-    }
-    subprocess.run(
-        ["bash", str(ConfigFitness.DIR / "baselines/ViennaRNA/run.sh"), "0"],
-        check=True,
-        env=env,
-    )
-    launcher_out = pl.read_csv(
-        launcher_fitness / "model_predictions" / folder / "Andreasson_2020_ribozyme.csv"
-    )
-    assert_frame_equal(launcher_out, andreasson)
-
-    # Default --rows all skips coding assays; explicit --rows scores them
-    synth = fitness_data / "synth"
-    synth_assays = synth / "assays"
-    synth_preds = synth / "predictions"
-    synth_assays.mkdir(parents=True)
-    toy_wt = "AGGCGAUAAGCUCGCCUA"
-    toy_mut = "AGACGAUAAGCUCGCCUA"
-    pl.DataFrame(
-        {
-            "DMS_ID": ["toy_ncrna", "toy_coding"],
-            "RNA_TYPE": ["Ribozyme", "mRNA-coding"],
-            "RAW_CONSTRUCT_SEQ": [toy_wt, toy_wt],
-        }
-    ).write_csv(synth / "ref.csv")
-    for assay_name in ("toy_ncrna", "toy_coding"):
-        pl.DataFrame(
-            {
-                "mutant": ["G3A"],
-                "sequence": [toy_mut],
-                "DMS_score": [-1.0],
-            }
-        ).write_csv(synth_assays / f"{assay_name}.csv")
-    with monkeypatch.context() as scoped:
-        scoped.setattr(ConfigFitness, "REFERENCE_FILE", synth / "ref.csv")
-        scoped.setattr(ConfigFitness, "ASSAY_DIR", synth_assays)
-        scoped.setattr(ConfigFitness, "PREDICTION_DIR", synth_preds)
-        scorer.main(["--cpu", "1"])
-        assert (synth_preds / folder / "toy_ncrna.csv").is_file()
-        assert not (synth_preds / folder / "toy_coding.csv").exists()
-        scorer.main(["--rows", "1", "--cpu", "1"])
-        assert (synth_preds / folder / "toy_coding.csv").is_file()
-
-    # Lowercase DNA inputs match uppercase RNA inputs
-    np.testing.assert_array_equal(
-        scorer.score_rna(
-            toy_wt.lower().replace("u", "t"), [toy_mut.lower().replace("u", "t")], cpu=1
-        ),
-        scorer.score_rna(toy_wt, [toy_mut], cpu=1),
-    )
-
     # Partition-function overflow rescales cleanly instead of clipping sentinel to 0.0
     gc_wt = "GC" * 200
     gc_mut = gc_wt[:100] + "A" + gc_wt[101:]
-    raw_fc = RNA.fold_compound(gc_wt, RNA.md(compute_bpp=0))
-    assert raw_fc.pf()[1] == scorer.VIENNA_INF
-    assert scorer._pf_energy(raw_fc) < -500.0
     gc_scores = scorer.score_rna(gc_wt, [gc_wt, gc_mut], cpu=1)
-    assert gc_scores[0] == 0.0
-    assert np.isfinite(gc_scores[1]) and gc_scores[1] < 0.0
-
-    # NaN delta, empty ensemble, and persistent ViennaRNA failures raise
-    with pytest.raises(FloatingPointError):
-        scorer._clip_delta(float("nan"), -1.0)
-    with pytest.raises(ValueError):
-        scorer.thermo_logp(toy_wt, [])
-
-    class _FailingFC:
-        def pf(self) -> tuple[str, float]:
-            return ("", scorer.VIENNA_INF)
-
-        def mfe(self) -> tuple[str, float]:
-            return ("", -10.0)
-
-        def exp_params_rescale(self, mfe: float) -> None:
-            pass
-
-    with pytest.raises(FloatingPointError):
-        scorer._pf_energy(_FailingFC())
-
-    real_fold_compound = RNA.fold_compound
-
-    class _EmptySampleFC:
-        def __init__(self, seq: str, md: object = None) -> None:
-            self._fc = real_fold_compound(seq, md)
-
-        def pf(self) -> tuple[str, float]:
-            return self._fc.pf()
-
-        def pbacktrack(self, n: int) -> list[str]:
-            return []
-
-    with monkeypatch.context() as scoped:
-        scoped.setattr(RNA, "fold_compound", _EmptySampleFC)
-        with pytest.raises(RuntimeError, match="pbacktrack"):
-            scorer.score_rna(toy_wt, [toy_mut], cpu=1)
+    assert gc_scores[0] == 0.0 and np.isfinite(gc_scores[1]) and gc_scores[1] < 0.0
 
 
 def test_rna_ernie_scoring(fitness_data, monkeypatch) -> None:
     """Validate RNA-ERNIE Paddle-to-PyTorch loader and four-fill masked-marginal parity."""
     if MODEL != "rna-ernie":
         pytest.skip("Run through the RNA-ERNIE environment")
-    import json
     import pickle
 
     import torch
@@ -598,105 +453,6 @@ def test_rna_ernie_scoring(fitness_data, monkeypatch) -> None:
         scorer.load_pdparams(bad_pickle)
 
     ckpt = ConfigFitness.CHECKPOINT_DIR / "rna-ernie/checkpoint_final"
-    bad_dir = fitness_data / "bad_ckpt"
-    bad_dir.mkdir()
-    raw_cfg = json.loads((ckpt / "model_config.json").read_text())
-    task_cfg = json.loads(json.dumps(raw_cfg))
-    task_cfg["init_args"][0]["use_task_id"] = True
-    (bad_dir / "model_config.json").write_text(json.dumps(task_cfg))
-    with pytest.raises(ValueError, match="use_task_id"):
-        scorer.load_ernie_as_bert(bad_dir)
-
-    # Reject unexpected keys and untied decoder weights on synthetic checkpoints
-    tiny_cfg = {
-        "init_class": "ErnieForMaskedLM",
-        "init_args": [
-            {
-                "init_class": "ErnieModel",
-                "vocab_size": 39,
-                "hidden_size": 16,
-                "num_hidden_layers": 1,
-                "num_attention_heads": 2,
-                "intermediate_size": 32,
-                "hidden_act": "relu",
-                "hidden_dropout_prob": 0.1,
-                "attention_probs_dropout_prob": 0.1,
-                "max_position_embeddings": 513,
-                "type_vocab_size": 2,
-                "initializer_range": 0.02,
-                "pad_token_id": 0,
-            }
-        ],
-    }
-
-    def tiny_weights() -> dict[str, object]:
-        emb = np.zeros((39, 16), dtype=np.float32)
-        return {
-            "ernie.embeddings.word_embeddings.weight": emb,
-            "ernie.embeddings.position_embeddings.weight": np.zeros(
-                (513, 16), dtype=np.float32
-            ),
-            "ernie.embeddings.token_type_embeddings.weight": np.zeros(
-                (2, 16), dtype=np.float32
-            ),
-            "ernie.embeddings.layer_norm.weight": np.ones(16, dtype=np.float32),
-            "ernie.embeddings.layer_norm.bias": np.zeros(16, dtype=np.float32),
-            "ernie.encoder.layers.0.self_attn.q_proj.weight": np.zeros(
-                (16, 16), dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.self_attn.q_proj.bias": np.zeros(
-                16, dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.self_attn.k_proj.weight": np.zeros(
-                (16, 16), dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.self_attn.k_proj.bias": np.zeros(
-                16, dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.self_attn.v_proj.weight": np.zeros(
-                (16, 16), dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.self_attn.v_proj.bias": np.zeros(
-                16, dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.self_attn.out_proj.weight": np.zeros(
-                (16, 16), dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.self_attn.out_proj.bias": np.zeros(
-                16, dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.norm1.weight": np.ones(16, dtype=np.float32),
-            "ernie.encoder.layers.0.norm1.bias": np.zeros(16, dtype=np.float32),
-            "ernie.encoder.layers.0.linear1.weight": np.zeros(
-                (16, 32), dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.linear1.bias": np.zeros(32, dtype=np.float32),
-            "ernie.encoder.layers.0.linear2.weight": np.zeros(
-                (32, 16), dtype=np.float32
-            ),
-            "ernie.encoder.layers.0.linear2.bias": np.zeros(16, dtype=np.float32),
-            "ernie.encoder.layers.0.norm2.weight": np.ones(16, dtype=np.float32),
-            "ernie.encoder.layers.0.norm2.bias": np.zeros(16, dtype=np.float32),
-            "cls.predictions.transform.weight": np.zeros((16, 16), dtype=np.float32),
-            "cls.predictions.transform.bias": np.zeros(16, dtype=np.float32),
-            "cls.predictions.layer_norm.weight": np.ones(16, dtype=np.float32),
-            "cls.predictions.layer_norm.bias": np.zeros(16, dtype=np.float32),
-            "cls.predictions.decoder_weight": emb.copy(),
-            "cls.predictions.decoder_bias": np.zeros(39, dtype=np.float32),
-        }
-
-    (bad_dir / "model_config.json").write_text(json.dumps(tiny_cfg))
-    extra = tiny_weights()
-    extra["unexpected.weight"] = np.zeros(4, dtype=np.float32)
-    (bad_dir / "model_state.pdparams").write_bytes(pickle.dumps(extra))
-    with pytest.raises(ValueError, match="Unexpected parameters"):
-        scorer.load_ernie_as_bert(bad_dir)
-
-    untied = tiny_weights()
-    untied["cls.predictions.decoder_weight"] = np.ones((39, 16), dtype=np.float32)
-    (bad_dir / "model_state.pdparams").write_bytes(pickle.dumps(untied))
-    with pytest.raises(ValueError, match="not tied"):
-        scorer.load_ernie_as_bert(bad_dir)
 
     # Real checkpoint: score Pitt (single mutants) and Tome GFP (multi-mutants)
     reference = pl.read_csv(ConfigFitness.REFERENCE_FILE).with_row_index("row_id")

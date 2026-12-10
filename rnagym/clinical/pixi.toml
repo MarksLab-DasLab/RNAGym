@@ -1,7 +1,7 @@
 [workspace]
 name = "rnagym-clinical"
 description = "RNAGym clinical variant benchmark environment"
-channels = ["conda-forge", "pytorch"]
+channels = ["conda-forge", "bioconda", "pytorch"]
 platforms = ["linux-64"]
 
 # Staging, merging, evaluation and the leaderboard run here, on the versions
@@ -19,8 +19,10 @@ ruff = "==0.15.21"
 scikit-learn = "==1.9.0"
 shellcheck = "==0.11.0"
 taplo = "==0.10.0"
+libopenblas = "*"
 tqdm = "==4.69.0"
 typing_extensions = ">=4.6"
+viennarna = "==2.6.4"
 
 [pypi-dependencies]
 pybigwig = "==0.3.24"
