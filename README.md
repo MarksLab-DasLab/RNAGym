@@ -17,8 +17,7 @@
   <a href="https://github.com/MarksLab-DasLab/RNAGym/stargazers"><img src="https://img.shields.io/github/stars/MarksLab-DasLab/RNAGym?style=social" alt="GitHub stars"></a>
   <a href="https://www.biorxiv.org/content/10.1101/2025.06.16.660049v1"><img src="https://img.shields.io/badge/bioRxiv-2025.06.16.660049v1-success.svg" alt="bioRxiv"></a>
   <a href="https://github.com/MarksLab-DasLab/RNAGym/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MarksLab-DasLab/RNAGym" alt="License"></a>
-  <a href="https://github.com/MarksLab-DasLab/RNAGym/actions/workflows/fitness.yml"><img src="https://github.com/MarksLab-DasLab/RNAGym/actions/workflows/fitness.yml/badge.svg" alt="Fitness CI"></a>
-  <a href="https://github.com/MarksLab-DasLab/RNAGym/actions/workflows/clinical.yml"><img src="https://github.com/MarksLab-DasLab/RNAGym/actions/workflows/clinical.yml/badge.svg" alt="Clinical CI"></a>
+  <a href="https://github.com/MarksLab-DasLab/RNAGym/actions/workflows/ci.yml"><img src="https://github.com/MarksLab-DasLab/RNAGym/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="rnagym/fitness/README.md#quality-checks"><img src="https://img.shields.io/badge/coverage-required_80%25-blue" alt="Full fitness coverage requires 80 percent"></a>
   <a href="https://rnagym.org"><img src="https://img.shields.io/badge/website-rnagym.org-orange" alt="Website"></a>
 </p>
