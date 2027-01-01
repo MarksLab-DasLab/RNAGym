@@ -46,31 +46,31 @@ Macro AUROC within consequence classes, then the mean of the four units. [95% in
 
 ### Mitochondrial (MITOMAP)
 
-Mean of the tRNA and mRNA missense AUROC, on the processed RNA. Strata with fewer than 10 pathogenic or 10 benign variants are left out of the mito score: loss of function (7 P, 1 B), rRNA (2 P, 36 B), synonymous (1 P, 178 B), other coding (0 P, 3 B). PhyloP (241-way) has no mito score: its track has no mitochondrial genome.
+Mean of the tRNA and mRNA missense AUROC, on the processed RNA. Strata with fewer than 10 pathogenic or 10 benign variants are left out of the mito score: loss of function (9 P, 2 B), rRNA (2 P, 36 B), other coding (1 P, 3 B), synonymous (0 P, 178 B). PhyloP (241-way) has no mito score: its track has no mitochondrial genome.
 
-| Rank | Model | Mito | tRNA + CCA (44 P, 18 B) | mRNA missense (41 P, 74 B) |
+| Rank | Model | Mito | tRNA + CCA (44 P, 18 B) | mRNA missense (39 P, 73 B) |
 |---:|:--|--:|--:|--:|
-| 1 | PhyloP (100-way) | 0.90 | 0.92 | 0.88 |
-| 2 | Evo 2 (40B) | 0.83 | 0.78 | 0.88 |
-| 3 | Evo 2 (20B) | 0.83 | 0.78 | 0.87 |
-| 4 | Evo 2 (7B) | 0.83 | 0.71 | 0.95 |
-| 5 | Evo 2 (1B base) | 0.82 | 0.73 | 0.91 |
-| 6 | AIDO.RNA (300M) | 0.73 | 0.66 | 0.80 |
-| 7 | AIDO.RNA (1.6B) | 0.73 | 0.91 | 0.54 |
-| 8 | PhyloP (470-way) | 0.72 | 0.73 | 0.70 |
-| 9 | AIDO.RNA (650M) | 0.71 | 0.92 | 0.50 |
-| 10 | RiNALMo | 0.66 | 0.85 | 0.47 |
+| 1 | PhyloP (100-way) | 0.90 | 0.92 | 0.87 |
+| 2 | Evo 2 (7B) | 0.83 | 0.71 | 0.95 |
+| 3 | Evo 2 (40B) | 0.83 | 0.78 | 0.87 |
+| 4 | Evo 2 (20B) | 0.83 | 0.78 | 0.87 |
+| 5 | Evo 2 (1B base) | 0.82 | 0.73 | 0.90 |
+| 6 | AIDO.RNA (300M) | 0.72 | 0.66 | 0.78 |
+| 7 | AIDO.RNA (1.6B) | 0.71 | 0.91 | 0.52 |
+| 8 | PhyloP (470-way) | 0.71 | 0.73 | 0.70 |
+| 9 | AIDO.RNA (650M) | 0.70 | 0.92 | 0.47 |
+| 10 | RiNALMo | 0.64 | 0.85 | 0.43 |
 | 11 | PhyloP (447-way) | 0.61 | 0.67 | 0.56 |
-| 12 | Nucleotide Transformer v3 (650M) | 0.61 | 0.40 | 0.83 |
+| 12 | Nucleotide Transformer v3 (650M) | 0.61 | 0.40 | 0.82 |
 | 13 | RNA-FM | 0.59 | 0.80 | 0.38 |
-| 14 | RNAGenesis | 0.59 | 0.74 | 0.43 |
-| 15 | _Dinucleotide substitution matrix_ | 0.56 | 0.64 | 0.49 |
-| 16 | AIDO.RNA (25M) | 0.52 | 0.52 | 0.52 |
-| 17 | _2D ensemble KLD_ | 0.48 | 0.50 | 0.46 |
-| 18 | Nucleotide Transformer v3 (100M) | 0.47 | 0.48 | 0.47 |
-| 19 | Orthrus | 0.47 | 0.56 | 0.39 |
-| 20 | Nucleotide Transformer v3 (8M) | 0.46 | 0.48 | 0.44 |
-| 21 | AIDO.RNA (1M) | 0.45 | 0.42 | 0.48 |
+| 14 | RNAGenesis | 0.58 | 0.74 | 0.42 |
+| 15 | _Dinucleotide substitution matrix_ | 0.56 | 0.64 | 0.47 |
+| 16 | AIDO.RNA (25M) | 0.51 | 0.52 | 0.49 |
+| 17 | Orthrus | 0.47 | 0.56 | 0.39 |
+| 18 | _2D ensemble KLD_ | 0.47 | 0.50 | 0.44 |
+| 19 | Nucleotide Transformer v3 (100M) | 0.46 | 0.48 | 0.44 |
+| 20 | Nucleotide Transformer v3 (8M) | 0.45 | 0.48 | 0.42 |
+| 21 | AIDO.RNA (1M) | 0.44 | 0.42 | 0.46 |
 <!-- END GENERATED TABLES -->
 
 Notes:
@@ -79,10 +79,12 @@ Notes:
   mammals) where the models read one sequence, and it scores positions, not
   alleles. A variant's score is the mean PhyloP over the reference bases it
   changes. These are the four tracks the Evo 2 paper compared against.
-* Evo 2 scores are the change in mean log-likelihood per token over the window.
-  In the mature mRNA and mitochondrial RNA views the window is the whole
-  transcript when it fits, so the score depends on its length. How to reduce
-  Evo 2 scores in these views is not settled.
+* Evo 2 scores are the change in mean log-likelihood per token over the window
+  (`reduce_method='mean'`, matching the released Evo 2 scoring code). In the
+  mature mRNA and mitochondrial RNA views the window is the whole transcript
+  when it fits, so per-token mean scores depend on transcript length; summing
+  log-likelihoods over SNVs provides a sensitivity check that removes explicit
+  per-token length normalization.
 * The tRNA class is read on the tRNA with its CCA tail, which the mature tRNA
   carries and mitochondrial DNA does not encode.
 * ClinVar substitutions of two or more bases that keep the length are not in
